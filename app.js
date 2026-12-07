@@ -7,8 +7,7 @@ const translations = {
     journey_now: "现在，正在创造属于我们的羁绊。",
     journey_origins: "乌海 · 包头 · 石家庄 · 沧州 → 厦门",
     journey_study: "我们现在都在厦门读书。",
-    journey_note: "局部轮廓与路线示意",
-    journey_play: "重播箭头",
+    journey_motion_toggle: '暂停或继续箭头动效',
     journey_aria: "乌海、包头、石家庄和沧州的路线汇到厦门",
     journey_city_0: "乌海",
     journey_city_1: "包头",
@@ -71,8 +70,7 @@ const translations = {
     journey_now: "Now, we’re building a bond of our own.",
     journey_origins: "Wuhai · Baotou · Shijiazhuang · Cangzhou → Xiamen",
     journey_study: "We all study in Xiamen now.",
-    journey_note: "Partial outline and illustrative routes",
-    journey_play: "Replay the routes",
+    journey_motion_toggle: 'Pause or resume route animation',
     journey_aria: "Routes from Wuhai, Baotou, Shijiazhuang and Cangzhou converge in Xiamen",
     journey_city_0: "Wuhai",
     journey_city_1: "Baotou",
@@ -247,28 +245,26 @@ applyLanguage();
 showPageFromHash();
 
 
-const routeFigure = document.querySelector('#journey figure');
-const routeReplay = routeFigure?.querySelector('.journey-replay');
-const routeAnimations = Array.from(routeFigure?.querySelectorAll('.moving') ?? []);
-const reduceRoutes = matchMedia('(prefers-reduced-motion: reduce)');
-function playJourneys() {
-  if (reduceRoutes.matches) return;
-  routeAnimations.forEach((g, index) => g.querySelectorAll('animate, animateMotion').forEach(node => {
-    if (typeof node.beginElementAt === 'function') node.beginElementAt(index * 0.2);
-  }));
-}
-if (routeReplay) {
-  const setReplay = () => routeReplay.hidden = reduceRoutes.matches;
-  setReplay();
-  reduceRoutes.addEventListener?.('change', setReplay);
-  routeReplay.addEventListener('click', playJourneys);
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      if (entries.some(e => e.isIntersecting)) {
-        playJourneys();
-        observer.disconnect();
-      }
-    }, {threshold: .25});
-    observer.observe(routeFigure);
+
+const journeySvg = document.querySelector('#journey figure > svg');
+const journeyToggle = document.querySelector('.journey-motion-toggle');
+const journeyPrefersReduced = matchMedia('(prefers-reduced-motion: reduce)');
+if (journeyToggle && typeof journeySvg?.pauseAnimations === 'function') {
+  let pausedByReader = false;
+  let inView = !('IntersectionObserver' in window);
+  function syncJourneyMotion() {
+    journeyToggle.hidden = journeyPrefersReduced.matches;
+    journeyToggle.setAttribute('aria-pressed', String(pausedByReader));
+    const shouldPause = pausedByReader || journeyPrefersReduced.matches || !inView || document.hidden;
+    if (shouldPause) journeySvg.pauseAnimations();
+    else journeySvg.unpauseAnimations();
   }
+  journeyToggle.addEventListener('click', () => { pausedByReader = !pausedByReader; syncJourneyMotion(); });
+  journeyPrefersReduced.addEventListener?.('change', syncJourneyMotion);
+  document.addEventListener('visibilitychange', syncJourneyMotion);
+  if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    syncJourneyMotion();
+  }).observe(journeySvg);
+  syncJourneyMotion();
 }
