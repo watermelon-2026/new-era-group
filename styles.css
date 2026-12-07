@@ -613,3 +613,13 @@ img { display: block; max-width: 100%; }
 @media (hover:none){.journey .journey-motion-toggle{opacity:.65;}}
 .journey .journey-motion-toggle[aria-pressed="true"] .motion-pause-icon,.journey .journey-motion-toggle[aria-pressed="false"] .motion-play-icon{display:none;}
 @media(prefers-reduced-motion:reduce){.journey .journey-motion-toggle,.journey .moving{display:none!important;}}
+
+/* NEG founding anniversary clock */
+.neg-founding{width:min(100%,820px);margin:0 auto;padding:clamp(34px,5vw,61px) 0 clamp(64px,8vw,120px);text-align:center;border-top:1px solid var(--line);}
+.neg-founded-date{font-size:clamp(13px,1.6vw,16px);color:var(--soft-ink);}
+.neg-founded-date time{white-space:nowrap;}
+.neg-founding h2{margin:14px 0 19px;font-size:clamp(20px,2.5vw,31px);font-weight:660;line-height:1.32;}
+.neg-live-clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(5px,2vw,22px);width:min(100%,670px);margin:auto;}
+.neg-live-clock>div{display:grid;align-content:start;justify-items:center;gap:6px;padding:clamp(6px,1.5vw,16px) 0;color:var(--soft-ink);font-size:clamp(12px,1.5vw,15px);}
+.neg-live-clock>div+div{border-inline-start:1px solid var(--line);}
+.neg-clock-number{color:var(--accent);font-weight:690;letter-spacing:-.045em;font-size:clamp(25px,6.8vw,61px);line-height:1.05;font-variant-numeric:tabular-nums;}

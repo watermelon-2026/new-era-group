@@ -2,6 +2,13 @@ import { setupCarousel } from './carousel.js?v=20261208';
 
 const translations = {
   zh: {
+    founded_label: "厂牌成立于",
+    founded_time: "2025 年 4 月 21 日 15:53（北京时间）",
+    founded_heading: "厂牌已建立",
+    founded_days: "天",
+    founded_hours: "小时",
+    founded_minutes: "分钟",
+    founded_seconds: "秒",
     journey_title: "四个起点，同一个厦门",
     journey_then: "此前，我们的人生轨迹各不相同，",
     journey_now: "现在，正在创造属于我们的羁绊。",
@@ -65,6 +72,13 @@ const translations = {
     danmaku_error: '暂时无法发送，请稍后再试。'
   },
   en: {
+    founded_label: "Founded on",
+    founded_time: "21 April 2025, 15:53 (Beijing time)",
+    founded_heading: "Time since we started",
+    founded_days: "days",
+    founded_hours: "hours",
+    founded_minutes: "min",
+    founded_seconds: "sec",
     journey_title: "Four starting points, one Xiamen",
     journey_then: "Before, we each followed a different path.",
     journey_now: "Now, we’re building a bond of our own.",
@@ -267,4 +281,27 @@ if (journeyToggle && typeof journeySvg?.pauseAnimations === 'function') {
     syncJourneyMotion();
   }).observe(journeySvg);
   syncJourneyMotion();
+}
+
+const negFounding = document.querySelector('#neg-founding-time');
+const negClock = document.querySelector('.neg-live-clock');
+if (negFounding && negClock) {
+  const startTime = Date.parse(negFounding.dateTime);
+  const cells = Array.from(negClock.querySelectorAll('.neg-clock-number'));
+  let nextTick;
+  function updateNegClock() {
+    clearTimeout(nextTick);
+    const now = Date.now();
+    const t = Math.max(0, Math.floor((now - startTime) / 1000));
+    const values = [Math.floor(t / 86400), Math.floor(t / 3600) % 24, Math.floor(t / 60) % 60, t % 60];
+    cells.forEach((el, i) => {
+      const value = i === 0 ? String(values[i]) : String(values[i]).padStart(2, '0');
+      if (el.textContent !== value) el.textContent = value;
+    });
+    if (!document.hidden) nextTick = setTimeout(updateNegClock, 1000 - now % 1000);
+  }
+  if (Number.isFinite(startTime) && cells.length === 4) {
+    document.addEventListener('visibilitychange', updateNegClock);
+    updateNegClock();
+  }
 }
