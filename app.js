@@ -2,6 +2,20 @@ import { setupCarousel } from './carousel.js?v=20261208';
 
 const translations = {
   zh: {
+    journey_title: "四个起点，同一个厦门",
+    journey_then: "此前，我们的人生轨迹各不相同，",
+    journey_now: "现在，正在创造属于我们的羁绊。",
+    journey_origins: "乌海 · 包头 · 石家庄 · 沧州 → 厦门",
+    journey_study: "我们现在都在厦门读书。",
+    journey_note: "局部轮廓与路线示意",
+    journey_play: "重播箭头",
+    journey_aria: "乌海、包头、石家庄和沧州的路线汇到厦门",
+    journey_city_0: "乌海",
+    journey_city_1: "包头",
+    journey_city_2: "石家庄",
+    journey_city_3: "沧州",
+    journey_city_4: "厦门",
+
     site_title: '新时代集团官网',
     brand_name: '新时代集团',
     brand_home: '新时代集团官网首页',
@@ -52,6 +66,20 @@ const translations = {
     danmaku_error: '暂时无法发送，请稍后再试。'
   },
   en: {
+    journey_title: "Four starting points, one Xiamen",
+    journey_then: "Before, we each followed a different path.",
+    journey_now: "Now, we’re building a bond of our own.",
+    journey_origins: "Wuhai · Baotou · Shijiazhuang · Cangzhou → Xiamen",
+    journey_study: "We all study in Xiamen now.",
+    journey_note: "Partial outline and illustrative routes",
+    journey_play: "Replay the routes",
+    journey_aria: "Routes from Wuhai, Baotou, Shijiazhuang and Cangzhou converge in Xiamen",
+    journey_city_0: "Wuhai",
+    journey_city_1: "Baotou",
+    journey_city_2: "Shijiazhuang",
+    journey_city_3: "Cangzhou",
+    journey_city_4: "Xiamen",
+
     site_title: 'New Era Group',
     brand_name: 'New Era Group',
     brand_home: 'New Era Group home',
@@ -217,3 +245,30 @@ languageButton.addEventListener('click', () => {
 
 applyLanguage();
 showPageFromHash();
+
+
+const routeFigure = document.querySelector('#journey figure');
+const routeReplay = routeFigure?.querySelector('.journey-replay');
+const routeAnimations = Array.from(routeFigure?.querySelectorAll('.moving') ?? []);
+const reduceRoutes = matchMedia('(prefers-reduced-motion: reduce)');
+function playJourneys() {
+  if (reduceRoutes.matches) return;
+  routeAnimations.forEach((g, index) => g.querySelectorAll('animate, animateMotion').forEach(node => {
+    if (typeof node.beginElementAt === 'function') node.beginElementAt(index * 0.2);
+  }));
+}
+if (routeReplay) {
+  const setReplay = () => routeReplay.hidden = reduceRoutes.matches;
+  setReplay();
+  reduceRoutes.addEventListener?.('change', setReplay);
+  routeReplay.addEventListener('click', playJourneys);
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) {
+        playJourneys();
+        observer.disconnect();
+      }
+    }, {threshold: .25});
+    observer.observe(routeFigure);
+  }
+}
