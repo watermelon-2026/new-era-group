@@ -576,7 +576,7 @@ main:has(.content-page:not([hidden])){padding-top:80px}
 #home-screen{width:100%;max-width:none;padding-top:0;}
 
 #home-screen .home-carousel{position:relative;}
-#home-screen .carousel-stage{height:calc(100vh - 4px);height:calc(100dvh - 4px);min-height:0;border:0;border-radius:0;background:#1a2a1a;}
+#home-screen .carousel-stage{height:100vh;height:100dvh;min-height:0;border:0;border-radius:0;background:#1a2a1a;}
 #home-screen .carousel-stage::before,#home-screen .carousel-stage::after{content:"";position:absolute;inset:0 0 auto;height:140px;z-index:2;pointer-events:none;background:linear-gradient(to bottom,#0009,transparent);}
 #home-screen .carousel-stage::after{inset:auto 0 0;height:80px;background:linear-gradient(to top,#000b,#0005 52%,transparent);}
 #home-screen .carousel-slide{background-position:center;background-size:cover;background-repeat:no-repeat;transition:opacity 1s ease;}
@@ -593,7 +593,6 @@ main:has(.content-page:not([hidden])){padding-top:80px}
 #home-screen .danmaku-button{position:absolute;right:20px;bottom:10px;}
 #home-screen .danmaku-button:hover,#home-screen .danmaku-button[aria-expanded=true]{background:#0008;color:white}
 #home-screen .danmaku-form{position:absolute;inset:auto 20px 62px auto;width:min(430px,calc(100% - 40px));color:var(--ink);}
-.original-gold-strip{height:4px;background:linear-gradient(90deg,#2e6b3e,#c8a84b,#3a8050);}
 @media(max-width:1150px){
   :root{--neg-header-offset:0px}
   .original-header,.original-header.is-over-cover{position:relative;background:#fff;box-shadow:0 1px 8px #0000000f;color:#111827;text-shadow:none;}
@@ -851,16 +850,53 @@ main:has(.content-page:not([hidden])){padding-top:80px}
   letter-spacing:.025em;
 }
 @media(max-width:760px), (max-width:1000px) and (pointer:coarse) {
-  #home-screen .carousel-stage {
-    height:auto;
-    aspect-ratio:1402 / 715; /* Tallest poster: stable height, no crop on any of the five. */
-    background:#18291f;
+  :root { --neg-mobile-gutter:clamp(14px,4.1vw,32px); }
+  .original-header .header-inner {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"brand language" "navigation navigation";
+    justify-content:stretch;
+    align-items:center;
+    column-gap:8px;
+    row-gap:0;
+    padding:7px var(--neg-mobile-gutter) 3px;
   }
-  #home-screen .carousel-slide { background-size:contain; }
+  .original-header .brand { grid-area:brand; gap:7px; min-width:0; }
+  .original-logo img { height:clamp(37px,10vw,46px); }
+  .original-header .brand-name { font-size:clamp(18px,5.1vw,22px); letter-spacing:.055em; }
+  .original-brand-en { font-size:clamp(8px,2.5vw,11px); letter-spacing:.065em; }
+  .original-header .header-tools { grid-area:language; justify-self:end; }
+  .original-header .language-button { min-height:36px; padding:4px 8px; border-color:#dce6de; color:#315442; }
+  .original-header .main-nav {
+    grid-area:navigation;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:0 6px;
+  }
+  .original-header .main-nav a {
+    min-height:38px;
+    font-size:clamp(11px,3.15vw,15px);
+    letter-spacing:.005em;
+  }
+
+  /* Tie the phone frame to the actual photo dimensions, not a single ratio. */
+  #home-carousel { --neg-cover-ratio:1402 / 715; }
+  #home-carousel[data-slide="1"] { --neg-cover-ratio:1692 / 804; }
+  #home-carousel[data-slide="2"] { --neg-cover-ratio:1870 / 828; }
+  #home-carousel[data-slide="3"] { --neg-cover-ratio:1362 / 664; }
+  #home-carousel[data-slide="4"] { --neg-cover-ratio:1659 / 844; }
+  #home-screen .carousel-stage { height:auto; aspect-ratio:var(--neg-cover-ratio); }
+  #home-screen .carousel-slide { background-size:cover; }
   #home-screen .carousel-stage::before { height:35px; background:linear-gradient(to bottom,#0003,transparent); }
   #home-screen .carousel-stage::after { height:64px; }
-  #home-screen .carousel-dots { grid-column:auto; bottom:15px; gap:clamp(7px,2.5vw,10px); }
-  #home-screen .danmaku-button { grid-column:auto; right:12px; bottom:5px; }
+  #home-screen .carousel-dots {
+    grid-column:auto;
+    left:var(--neg-mobile-gutter);
+    bottom:15px;
+    transform:none;
+    gap:clamp(7px,2.5vw,10px);
+  }
+  #home-screen .danmaku-button { grid-column:auto; right:calc(var(--neg-mobile-gutter) - 10px); bottom:5px; }
 }
 @media(max-width:720px) {
   #page-about { width:calc(100% - 16px); }
