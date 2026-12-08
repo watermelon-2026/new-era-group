@@ -39,16 +39,12 @@ const translations = {
     language_switch: 'Switch to English',
     home_title: '新时代集团',
     home_members: '认识我们的成员',
-    members_org: '厦门大学海洋环境生态学研究组（CEG）',
-    members_cohort: '2024 级硕士生',
-    members_source: '资料与三位成员的照片来源 · 厦门大学 CEG 在读研究生名单',
+    members_motion: '暂停旋转',
+    members_resume: '继续旋转',
     name_yongchao: '李永超',
     name_yitao: '刘一韬',
     name_xuning: '张旭宁',
     name_yan: '李妍',
-    topic_plankton: '浮游生物研究',
-    topic_model: '生态模型预测与分析',
-    topic_imaging: '偏振图像处理',
     events_empty: '暂无公开活动记录。',
     bonds_title_tail: '的羁绊',
     bonds_intro: '四个人，各有各的轨迹。重叠的那一部分，叫 NEG。',
@@ -112,16 +108,12 @@ const translations = {
     language_switch: '切换到中文',
     home_title: 'New Era Group',
     home_members: 'Meet the members',
-    members_org: 'Coastal Ecology Group, Xiamen University',
-    members_cohort: '2024 master’s cohort',
-    members_source: 'Profiles and three portraits from the Xiamen University CEG graduate roster',
+    members_motion: 'Pause rotation',
+    members_resume: 'Resume rotation',
     name_yongchao: 'Li Yongchao',
     name_yitao: 'Liu Yitao',
     name_xuning: 'Zhang Xuning',
     name_yan: 'Li Yan',
-    topic_plankton: 'Plankton research',
-    topic_model: 'Ecological model prediction and analysis',
-    topic_imaging: 'Polarization image processing',
     events_empty: 'No public event records yet.',
     bonds_title_tail: 'Bonds',
     bonds_intro: 'Four people, four paths. Where they overlap is NEG.',
@@ -325,3 +317,16 @@ window.addEventListener('scroll', syncOriginalHeader, { passive: true });
 window.addEventListener('hashchange', syncOriginalHeader);
 desktopCover.addEventListener?.('change', syncOriginalHeader);
 syncOriginalHeader();
+
+const orbit = document.querySelector('.member-orbit');
+const orbitToggle = document.querySelector('.member-motion-toggle');
+if (orbit && orbitToggle) {
+  const reduceOrbitMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const updateOrbitControl = () => { orbitToggle.hidden = reduceOrbitMotion.matches; };
+  orbitToggle.addEventListener('click', () => {
+    const paused = orbit.classList.toggle('is-paused');
+    orbitToggle.toggleAttribute('data-paused', paused);
+  });
+  reduceOrbitMotion.addEventListener?.('change', updateOrbitControl);
+  updateOrbitControl();
+}

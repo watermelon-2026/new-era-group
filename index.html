@@ -7,12 +7,12 @@
   <meta name="description" content="新时代集团（NEG）官网，介绍厂牌成员、NEG 的羁绊和线下活动。">
   <meta name="danmaku-api" content="https://lyc-space-danmaku.lycgosh.workers.dev">
   <title>新时代集团官网</title>
-  <link rel="stylesheet" href="styles.css?v=2026120812">
+  <link rel="stylesheet" href="styles.css?v=2026120813">
   <link rel="preload" as="image" href="assets/cover/banner1.webp">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&amp;family=ZCOOL+XiaoWei&amp;display=swap">
-  <script type="module" src="app.js?v=2026120812"></script>
+  <script type="module" src="app.js?v=2026120813"></script>
   <!-- Keep this release number in sync with site-version.json; version any changed CSS or JS URLs. -->
-  <meta name="neg-site-version" content="2026120812">
+  <meta name="neg-site-version" content="2026120813">
   <link rel="icon" href="favicon.ico?v=2026120809" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64">
   <script>
     (() => {
@@ -149,51 +149,64 @@
     <section id="page-about" class="site-shell content-page members-page" data-page="about" aria-labelledby="members-heading" hidden>
       <div class="page-heading">
         <h1 id="members-heading" data-i18n="nav_about">厂牌成员</h1>
-        <p class="member-cohort"><span data-i18n="members_org">厦门大学海洋环境生态学研究组（CEG）</span><span data-i18n="members_cohort">2024 级硕士生</span></p>
       </div>
 
-      <div id="about-profile" class="member-grid">
-        <article class="member-card" id="member-yongchao">
-          <div class="member-photo photo-yongchao">
-            <img src="assets/members/li-yongchao.webp" width="704" height="1536" alt="" decoding="async" loading="lazy">
-          </div>
-          <div class="member-copy">
-            <h2 data-i18n="name_yongchao">李永超</h2>
-            <p data-i18n="topic_plankton">浮游生物研究</p>
-          </div>
-        </article>
-
-        <article class="member-card" id="member-yitao">
-          <div class="member-photo photo-yitao">
-            <img src="assets/members/liu-yitao.jpg" width="900" height="1260" alt="" decoding="async" loading="lazy">
-          </div>
-          <div class="member-copy">
-            <h2 data-i18n="name_yitao">刘一韬</h2>
-            <p data-i18n="topic_plankton">浮游生物研究</p>
-          </div>
-        </article>
-
-        <article class="member-card" id="member-xuning">
-          <div class="member-photo photo-xuning">
-            <img src="assets/members/zhang-xuning.jpg" width="900" height="1260" alt="" decoding="async" loading="lazy">
-          </div>
-          <div class="member-copy">
-            <h2 data-i18n="name_xuning">张旭宁</h2>
-            <p data-i18n="topic_model">生态模型预测与分析</p>
-          </div>
-        </article>
-
-        <article class="member-card" id="member-yan">
-          <div class="member-photo photo-yan">
-            <img src="assets/members/li-yan.jpg" width="852" height="1193" alt="" decoding="async" loading="lazy">
-          </div>
-          <div class="member-copy">
-            <h2 data-i18n="name_yan">李妍</h2>
-            <p data-i18n="topic_imaging">偏振图像处理</p>
-          </div>
-        </article>
+      <div id="about-profile" class="member-orbit">
+        <div class="member-orbit-track" aria-hidden="true"></div>
+        <div class="member-orbit-wheel">
+          <svg class="member-branches" viewBox="0 0 600 600" aria-hidden="true">
+            <defs>
+              <linearGradient id="member-branch-color" gradientUnits="userSpaceOnUse" x1="328" x2="490" y1="300" y2="300">
+                <stop stop-color="#a7b9a8"/>
+                <stop offset="1" stop-color="#59816b"/>
+              </linearGradient>
+              <g id="member-branch-shape" fill="none" stroke="url(#member-branch-color)" stroke-linecap="round">
+                <path d="M300 300 C370 253 443 266 492 300" stroke-width="2"/>
+                <path d="M388 273 Q402 257 421 255" stroke-width="1.2"/>
+                <path d="M431 274 Q449 270 463 279" stroke-width="1.2"/>
+              </g>
+            </defs>
+            <use href="#member-branch-shape" transform="rotate(45 300 300)"/>
+            <use href="#member-branch-shape" transform="rotate(135 300 300)"/>
+            <use href="#member-branch-shape" transform="rotate(225 300 300)"/>
+            <use href="#member-branch-shape" transform="rotate(315 300 300)"/>
+          </svg>
+            <article class="member-arm" id="member-yongchao" style="--angle:45deg">
+              <div class="member-node"><div class="member-upright">
+                <div class="member-disc photo-yongchao"><img src="assets/members/li-yongchao.webp" width="704" height="1536" alt="" decoding="async" loading="lazy"></div>
+                <h2 data-i18n="name_yongchao">李永超</h2>
+              </div></div>
+            </article>
+            <article class="member-arm" id="member-yitao" style="--angle:135deg">
+              <div class="member-node"><div class="member-upright">
+                <div class="member-disc photo-yitao"><img src="assets/members/liu-yitao.jpg" width="900" height="1260" alt="" decoding="async" loading="lazy"></div>
+                <h2 data-i18n="name_yitao">刘一韬</h2>
+              </div></div>
+            </article>
+            <article class="member-arm" id="member-xuning" style="--angle:225deg">
+              <div class="member-node"><div class="member-upright">
+                <div class="member-disc photo-xuning"><img src="assets/members/zhang-xuning.jpg" width="900" height="1260" alt="" decoding="async" loading="lazy"></div>
+                <h2 data-i18n="name_xuning">张旭宁</h2>
+              </div></div>
+            </article>
+            <article class="member-arm" id="member-yan" style="--angle:315deg">
+              <div class="member-node"><div class="member-upright">
+                <div class="member-disc photo-yan"><img src="assets/members/li-yan.jpg" width="852" height="1193" alt="" decoding="async" loading="lazy"></div>
+                <h2 data-i18n="name_yan">李妍</h2>
+              </div></div>
+            </article>
+        </div>
+        <div class="member-orbit-core">
+          <img src="assets/cover/logo-red.webp" alt="NEG" width="680" height="343" decoding="async">
+        </div>
       </div>
-      <a class="source-link" href="https://ceg.xmu.edu.cn/Graduate/Graduate.htm" data-i18n="members_source">资料与三位成员的照片来源 · 厦门大学 CEG 在读研究生名单</a>
+      <div class="member-motion-row">
+        <button class="member-motion-toggle" type="button" aria-controls="about-profile" hidden>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path class="member-pause" d="M9 6v12m6-12v12"/><path class="member-play" d="m9 6 9 6-9 6z"/></svg>
+          <span class="member-pause" data-i18n="members_motion">暂停旋转</span>
+          <span class="member-play" data-i18n="members_resume">继续旋转</span>
+        </button>
+      </div>
     </section>
 
     <section id="page-edu" class="site-shell content-page" data-page="edu" aria-labelledby="events-heading" hidden>
