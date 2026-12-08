@@ -2,6 +2,11 @@ import { setupCarousel } from './carousel.js?v=20261208';
 
 const translations = {
   zh: {
+    header_language: "English",
+    header_search: "搜索…",
+    header_search_label: "站内搜索",
+    header_college: "学院主页",
+    header_no_result: "未找到相符内容",
     founded_label: "厂牌成立于",
     founded_time: "2025 年 4 月 21 日 15:53（北京时间）",
     founded_heading: "厂牌已建立",
@@ -72,6 +77,11 @@ const translations = {
     danmaku_error: '暂时无法发送，请稍后再试。'
   },
   en: {
+    header_language: "中文",
+    header_search: "Search…",
+    header_search_label: "Search site",
+    header_college: "School website",
+    header_no_result: "No matching page",
     founded_label: "Founded on",
     founded_time: "21 April 2025, 15:53 (Beijing time)",
     founded_heading: "Time since we started",
@@ -305,3 +315,29 @@ if (negFounding && negClock) {
     updateNegClock();
   }
 }
+
+const originalHeader = document.querySelector('.original-header');
+const desktopCover = matchMedia('(min-width: 1151px)');
+const logo = document.getElementById('neg-header-logo');
+function syncOriginalHeader() {
+  const over = desktopCover.matches && activePage === 'home' && scrollY <= 50;
+  originalHeader.classList.toggle('is-over-cover', over);
+  const src = 'assets/cover/logo-' + (over ? 'white' : 'red') + '.webp';
+  if (logo.getAttribute('src') !== src) logo.src = src;
+}
+window.addEventListener('scroll', syncOriginalHeader, { passive: true });
+window.addEventListener('hashchange', syncOriginalHeader);
+desktopCover.addEventListener?.('change', syncOriginalHeader);
+syncOriginalHeader();
+const originalSearch = document.querySelector('.original-search');
+originalSearch.addEventListener('submit', event => {
+  event.preventDefault();
+  const q = originalSearch.querySelector('input').value.trim().toLocaleLowerCase();
+  if (!q) return;
+  const target = pageSections.find(section => section.dataset.page !== 'home' && section.textContent.toLocaleLowerCase().includes(q)) ??
+    Array.from(nav.querySelectorAll('a')).find(link => link.textContent.toLocaleLowerCase().includes(q));
+  if (target) {
+    originalSearch.querySelector('[role=status]').textContent = '';
+    location.hash = target.hash ?? '#' + target.dataset.page;
+  } else originalSearch.querySelector('[role=status]').textContent = text('header_no_result');
+});
