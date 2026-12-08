@@ -866,7 +866,16 @@ main:has(.content-page:not([hidden])){padding-top:80px}
   .original-header .brand-name { font-size:clamp(18px,5.1vw,22px); letter-spacing:.055em; }
   .original-brand-en { font-size:clamp(8px,2.5vw,11px); letter-spacing:.065em; }
   .original-header .header-tools { grid-area:language; justify-self:end; }
-  .original-header .language-button { min-height:36px; padding:4px 8px; border-color:#dce6de; color:#315442; }
+  .original-header .language-button {
+    min-height:24px;
+    min-width:40px;
+    padding:2px 5px;
+    font-size:11px;
+    border-color:#dce6de;
+    color:#315442;
+  }
+  .original-header .language-button::after { content:""; position:absolute; inset:-7px -3px; }
+  .original-header .language-button:hover { color:#fff; }
   .original-header .main-nav {
     grid-area:navigation;
     justify-content:space-between;
@@ -879,23 +888,47 @@ main:has(.content-page:not([hidden])){padding-top:80px}
     letter-spacing:.005em;
   }
 
-  /* Tie the phone frame to the actual photo dimensions, not a single ratio. */
-  #home-carousel { --neg-cover-ratio:1402 / 715; }
-  #home-carousel[data-slide="1"] { --neg-cover-ratio:1692 / 804; }
-  #home-carousel[data-slide="2"] { --neg-cover-ratio:1870 / 828; }
-  #home-carousel[data-slide="3"] { --neg-cover-ratio:1362 / 664; }
-  #home-carousel[data-slide="4"] { --neg-cover-ratio:1659 / 844; }
-  #home-screen .carousel-stage { height:auto; aspect-ratio:var(--neg-cover-ratio); }
+  /* Keep the first photo's original frame height while every slide fills it. */
+  #home-screen .carousel-stage { height:auto; aspect-ratio:1402 / 715; }
   #home-screen .carousel-slide { background-size:cover; }
   #home-screen .carousel-stage::before { height:35px; background:linear-gradient(to bottom,#0003,transparent); }
   #home-screen .carousel-stage::after { height:64px; }
   #home-screen .carousel-dots {
+    --neg-pager-dot:7px;
+    --neg-pager-hit:16px;
     grid-column:auto;
-    left:var(--neg-mobile-gutter);
-    bottom:15px;
+    left:calc(var(--neg-mobile-gutter) - (var(--neg-pager-hit) - var(--neg-pager-dot)) / 2);
+    bottom:5px;
     transform:none;
-    gap:clamp(7px,2.5vw,10px);
+    gap:0;
   }
+  #home-screen .carousel-dots .dot,
+  #home-screen .carousel-dots .dot[aria-pressed="true"] {
+    position:relative;
+    width:var(--neg-pager-hit);
+    height:44px;
+    font-size:0;
+    background:none;
+    border:0;
+    border-radius:6px;
+    transform:none;
+  }
+  #home-screen .carousel-dots .dot::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    margin:auto;
+    width:var(--neg-pager-dot);
+    height:var(--neg-pager-dot);
+    border:1px solid #fff9;
+    border-radius:50%;
+    background:#ffffff70;
+    box-shadow:0 1px 5px #0008;
+    pointer-events:none;
+  }
+  #home-screen .carousel-dots .dot:hover::before { background:#ffffffa8; }
+  #home-screen .carousel-dots .dot[aria-pressed="true"]::before { background:#fff; border-color:#fff; }
+  #home-screen .carousel-dots .dot:focus-visible { outline:2px solid #fff; outline-offset:-3px; }
   #home-screen .danmaku-button { grid-column:auto; right:calc(var(--neg-mobile-gutter) - 10px); bottom:5px; }
 }
 @media(max-width:720px) {
