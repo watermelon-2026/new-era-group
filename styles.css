@@ -262,36 +262,7 @@ img { display: block; max-width: 100%; }
 .dot:hover { background: #f4f7f3; color: var(--accent); }
 .dot[aria-pressed="true"] { border-color: #ccdfd2; background: var(--accent-pale); color: var(--accent); }
 .danmaku-button { grid-column: 3; }
-.bubble-icon {
-  position: relative;
-  width: 22px;
-  height: 17px;
-  border: 1.7px solid currentColor;
-  border-radius: 6px;
-}
-.bubble-icon::before {
-  content: "";
-  position: absolute;
-  width: 6px;
-  height: 5px;
-  bottom: -3px;
-  left: 4px;
-  border-bottom: 1.7px solid currentColor;
-  background: var(--white);
-  transform: skewY(-38deg);
-}
-.icon-button:hover .bubble-icon::before, .icon-button[aria-expanded="true"] .bubble-icon::before { background: var(--accent-pale); }
-.bubble-icon i {
-  position: absolute;
-  width: 3px;
-  height: 3px;
-  top: 5px;
-  left: 4px;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: 5px 0 currentColor, 10px 0 currentColor;
-}
-
+.neg-danmaku-glyph { display:block; flex:none; }
 .danmaku-form {
   position: absolute;
   z-index: 4;
@@ -653,13 +624,13 @@ main:has(.content-page:not([hidden])){padding-top:80px}
 }
 
 /* Right-aligned desktop navigation; preserve the compact mobile rows. */
-@font-face{font-family:"NEG Nav Sans";src:url("assets/fonts/neg-nav-sans.ttf") format("truetype");font-weight:500;font-style:normal;font-display:swap;}
+@font-face{font-family:"NEG Nav Hand";src:url("assets/fonts/neg-nav-hand.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap;}
 .original-header .header-tools{gap:0;border:0;padding:0}
 .original-header.is-over-cover .language-button,
 .original-header.is-over-cover .language-button:hover{color:#fff;border-color:#fff9;background:#0003;text-shadow:0 1px 3px #000a}
 @media(min-width:1151px){
   .original-header .main-nav{position:static;left:auto;transform:none;margin-inline-start:auto;gap:clamp(16px,1.5vw,30px);}
-  .original-header .main-nav a{font:500 clamp(18px,1.09vw,21px)/1.45 "NEG Nav Sans","Noto Sans SC",sans-serif;letter-spacing:.015em;}
+  .original-header .main-nav a{font-size:clamp(19px,1.2vw,23px);}
   .original-header .header-inner{column-gap:clamp(16px,2.2vw,42px);}
 }
 @media(max-width:1150px){
@@ -757,7 +728,7 @@ main:has(.content-page:not([hidden])){padding-top:80px}
   isolation:isolate;
   overflow:clip;
   overflow-clip-margin:5px;
-  width:min(100%,570px);
+  width:min(100%,740px);
   aspect-ratio:1;
   margin-inline:auto;
   background:radial-gradient(circle closest-side, #edf5ed 0%, #f5f8f3 57%, #fff 100%);
@@ -833,7 +804,7 @@ main:has(.content-page:not([hidden])){padding-top:80px}
 .member-orbit-core {
   position:absolute;
   inset:50% auto auto 50%;
-  width:25%;
+  width:27.5%;
   aspect-ratio:1;
   transform:translate(-50%,-50%);
   display:grid;
@@ -843,7 +814,7 @@ main:has(.content-page:not([hidden])){padding-top:80px}
   background:#fff;
   box-shadow:0 8px 30px #244b3516;
 }
-.member-orbit-core img { width:79%; height:auto; }
+.member-orbit-core img { width:84%; height:auto; }
 .member-motion-row { text-align:center; margin-top:clamp(5px,1vw,12px); }
 .member-motion-toggle {
   display:inline-flex;
@@ -869,4 +840,28 @@ main:has(.content-page:not([hidden])){padding-top:80px}
 @media(prefers-reduced-motion:reduce) {
   .member-orbit :is(.member-orbit-wheel,.member-upright) { animation:none; }
   .member-motion-row { display:none; }
+}
+
+/* Match the personal site's overlay glyph; keep the button and composer behaviour. */
+#home-screen .danmaku-button { color:#fff; filter:drop-shadow(0 1px 4px #0009); }
+.original-header .main-nav a {
+  font-family:"NEG Nav Hand","Noto Sans SC",sans-serif;
+  font-weight:400;
+  line-height:1.4;
+  letter-spacing:.025em;
+}
+@media(max-width:760px), (max-width:1000px) and (pointer:coarse) {
+  #home-screen .carousel-stage {
+    height:auto;
+    aspect-ratio:1402 / 715; /* Tallest poster: stable height, no crop on any of the five. */
+    background:#18291f;
+  }
+  #home-screen .carousel-slide { background-size:contain; }
+  #home-screen .carousel-stage::before { height:35px; background:linear-gradient(to bottom,#0003,transparent); }
+  #home-screen .carousel-stage::after { height:64px; }
+  #home-screen .carousel-dots { grid-column:auto; bottom:15px; gap:clamp(7px,2.5vw,10px); }
+  #home-screen .danmaku-button { grid-column:auto; right:12px; bottom:5px; }
+}
+@media(max-width:720px) {
+  #page-about { width:calc(100% - 16px); }
 }
