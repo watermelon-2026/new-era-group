@@ -932,3 +932,22 @@ main:has(.content-page:not([hidden])){padding-top:80px}
 @media(max-width:720px) {
   #page-about { width:calc(100% - 16px); }
 }
+
+/* The four editorial titles echo the hand-lettered navigation, not the UI controls. */
+@font-face {
+  font-family:"NEG Feature Hand";
+  src:url("assets/fonts/neg-feature-hand.ttf") format("truetype");
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+}
+:is(.bonds-title,.bonds-title-mark,#members-heading,#journey-heading,#neg-founding-title) {
+  font-family:"NEG Feature Hand","Noto Sans SC",sans-serif;
+  font-weight:400;
+  letter-spacing:-.02em;
+}
+.bonds-title-mark { margin-inline-start:0; letter-spacing:-.055em; }
+:is(.bonds-intro > p,.journey-copy > p,.neg-founded-date,.neg-live-label) {
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+}
+.journey-copy > p strong { font-weight:700; }
