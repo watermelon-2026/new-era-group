@@ -644,13 +644,6 @@ html{scroll-padding-top:calc(var(--neg-header-offset) + 12px)}
 .original-header.is-over-cover .language-button{color:var(--original-gold)}
 .original-header .language-button:hover{background:var(--original-gold);color:#fff}
 .original-header .menu-button{display:none!important}
-.original-search{position:relative;display:flex;align-items:center;background:#f1f5f9;border-radius:20px;padding:4px 12px;max-width:170px}
-.is-over-cover .original-search{background:#ffffff26}
-.original-search input{min-width:0;width:110px;border:0;background:transparent;color:inherit;padding:2px 0;font-size:13px}
-.original-search input::placeholder{color:inherit;opacity:.8}
-.original-search button{padding:0;border:0;background:none;font-size:13px}
-.original-search:focus-within{outline:2px solid var(--original-gold)}
-.original-header-link{text-decoration:none;font-size:18px;line-height:1.5}
 main:has(.content-page:not([hidden])){padding-top:80px}
 #home-screen{width:100%;max-width:none;padding-top:0;}
 #home-screen>.journey,#home-screen>.neg-founding{width:min(calc(100% - 2 * var(--gutter)),1150px);margin-inline:auto;}
@@ -682,7 +675,6 @@ main:has(.content-page:not([hidden])){padding-top:80px}
   .original-header .main-nav a{font-size:clamp(13px,2.4vw,16px);min-height:28px;padding:2px 0;}
   .original-header .header-tools{border:0;padding:0;gap:14px;}
   .original-header.is-over-cover .language-button{color:#8a6d19}
-  .original-header.is-over-cover .original-search{background:#f1f5f9;}
   main:has(.content-page:not([hidden])){padding-top:0}
   #home-screen .carousel-stage{height:380px;}
 }
@@ -700,9 +692,23 @@ main:has(.content-page:not([hidden])){padding-top:80px}
   .original-header .main-nav{gap:16px}
   .original-header .main-nav a{font-size:15px}
   .original-header .header-tools{padding-left:12px;gap:10px}
-  .original-search input{width:85px}
 }
 @media(max-width:1150px){
   .original-header.is-over-cover .main-nav a:is(:hover,[aria-current]){color:var(--original-green);text-shadow:none}
   .original-header.is-over-cover .main-nav a[aria-current]::after{background:var(--original-green)}
+}
+
+/* Larger right-aligned desktop navigation; preserve the compact mobile rows. */
+@font-face{font-family:"NEG Nav Display";src:url("assets/fonts/neg-nav-display.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap;}
+.original-header .header-tools{gap:0;border:0;padding:0}
+.original-header.is-over-cover .language-button,
+.original-header.is-over-cover .language-button:hover{color:#fff;border-color:#fff9;background:#0003;text-shadow:0 1px 3px #000a}
+@media(min-width:1151px){
+  .original-header .main-nav{position:static;left:auto;transform:none;margin-inline-start:auto;gap:clamp(16px,1.5vw,30px);}
+  .original-header .main-nav a{font:400 clamp(18px,1.17vw,22px)/1.4 "NEG Nav Display","Noto Sans SC",sans-serif;letter-spacing:.018em;}
+  .original-header .header-inner{column-gap:clamp(16px,2.2vw,42px);}
+}
+@media(max-width:1150px){
+  .original-header.is-over-cover .language-button,
+  .original-header.is-over-cover .language-button:hover{color:#18231c;border-color:#839589;background:transparent;text-shadow:none}
 }
