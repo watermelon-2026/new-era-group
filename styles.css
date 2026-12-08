@@ -898,7 +898,7 @@ main:has(.content-page:not([hidden])){padding-top:80px}
     --neg-pager-hit:16px;
     grid-column:auto;
     left:calc(var(--neg-mobile-gutter) - (var(--neg-pager-hit) - var(--neg-pager-dot)) / 2);
-    bottom:5px;
+    bottom:0;
     transform:none;
     gap:0;
   }
@@ -929,7 +929,7 @@ main:has(.content-page:not([hidden])){padding-top:80px}
   #home-screen .carousel-dots .dot:hover::before { background:#ffffffa8; }
   #home-screen .carousel-dots .dot[aria-pressed="true"]::before { background:#fff; border-color:#fff; }
   #home-screen .carousel-dots .dot:focus-visible { outline:2px solid #fff; outline-offset:-3px; }
-  #home-screen .danmaku-button { grid-column:auto; right:calc(var(--neg-mobile-gutter) - 10px); bottom:5px; }
+  #home-screen .danmaku-button { grid-column:auto; right:calc(var(--neg-mobile-gutter) - 10px); bottom:0; }
 }
 @media(max-width:720px) {
   #page-about { width:calc(100% - 16px); }
