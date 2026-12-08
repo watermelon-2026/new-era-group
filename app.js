@@ -3,6 +3,7 @@ import { setupCarousel } from './carousel.js?v=20261208';
 const translations = {
   zh: {
     header_language: "English",
+    founded_live: "实时计时",
     founded_label: "厂牌成立于",
     founded_time: "2025 年 4 月 21 日 15:53（北京时间）",
     founded_heading: "厂牌已建立",
@@ -10,7 +11,8 @@ const translations = {
     founded_hours: "小时",
     founded_minutes: "分钟",
     founded_seconds: "秒",
-    journey_title: "四个起点，同一个厦门",
+    journey_title_first: "四个起点，",
+    journey_title_last: "同一个厦门",
     journey_then: "此前，我们的人生轨迹各不相同，",
     journey_now: "现在，正在创造属于我们的羁绊。",
     journey_origins: "乌海 · 包头 · 石家庄 · 沧州 → 厦门",
@@ -74,6 +76,7 @@ const translations = {
   },
   en: {
     header_language: "中文",
+    founded_live: "Live timer",
     founded_label: "Founded on",
     founded_time: "21 April 2025, 15:53 (Beijing time)",
     founded_heading: "Time since we started",
@@ -81,7 +84,8 @@ const translations = {
     founded_hours: "hours",
     founded_minutes: "min",
     founded_seconds: "sec",
-    journey_title: "Four starting points, one Xiamen",
+    journey_title_first: "Four starting points,",
+    journey_title_last: " one Xiamen",
     journey_then: "Before, we each followed a different path.",
     journey_now: "Now, we’re building a bond of our own.",
     journey_origins: "Wuhai · Baotou · Shijiazhuang · Cangzhou → Xiamen",
