@@ -1051,3 +1051,19 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
 @media(min-width:1161px){
   .bonds-intro .section-heading-row{width:calc(100% + 30px)}
 }
+
+/* Give the mobile bonds headline and member action separate visual anchors. */
+@media(max-width:720px){
+  #page-bonds .section-heading-row{column-gap:.75rem}
+  #page-bonds .section-publish{margin-inline-start:auto}
+  #page-bonds .section-publish-label{font-size:1.0625rem}
+}
+
+@media(max-width:405px){
+  #page-bonds .bonds-title{font-size:clamp(1.25rem,5.4vw,1.55rem)}
+  #page-bonds .bonds-title-mark{font-size:1.48em}
+}
+@media(max-width:760px), (max-width:1000px) and (pointer:coarse){
+  .original-header .main-nav{justify-content:center;column-gap:clamp(4px,1.7vw,8px)}
+  .original-header .main-nav a{font-size:clamp(11.5px,3.45vw,16px)}
+}
