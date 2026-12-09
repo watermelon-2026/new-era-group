@@ -296,7 +296,7 @@ const wavePaths = bondRoutes.flatMap(route => [...route.querySelectorAll('path')
     const tangent = Math.hypot(dx,dy) || 1, strength = Math.sin(Math.PI*t)**1.2;
     return {bx,by,nx:-dy/tangent*strength,ny:dx/tangent*strength,offset:t*Math.PI*(length > 300 ? 3.4 : 2.5)};
   });
-  return {path,rest,samples,phase:i*.52,amplitude:path.parentElement.hasAttribute('data-outer-ring') ? 3 : Math.min(17,length*.095),rate:1.76+(i%4)*.11};
+  return {path,rest,samples,phase:i*.52,amplitude:path.parentElement.hasAttribute('data-outer-ring') ? 3 : Math.min(7.5,length*.061),rate:1.76+(i%4)*.11};
 });
 let activeWavePaths = [];
 let wavePaused = false;
