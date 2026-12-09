@@ -35,13 +35,12 @@ const translations = {
     nav_bonds: 'NEG 的羁绊',
     bond_filter_title: "羁绊组合",
 
-    bond_reset: "全部组合",
     bond_group_2: "两人羁绊",
     bond_group_3: "三人羁绊",
     bond_group_4: "NEG 羁绊",
 
     bond_graph_label: "四位成员、十一组羁绊的连线图",
-    bond_default_status: "全部 11 组",
+
     bond_motion_label: "暂停波浪",
     bond_pick_3: "李永超 · 李妍",
     bond_chip_3: "超·妍",
@@ -138,13 +137,12 @@ const translations = {
     nav_bonds: 'NEG Bonds',
     bond_filter_title: "Explore the bonds",
 
-    bond_reset: "All combinations",
     bond_group_2: "Two-person bonds",
     bond_group_3: "Three-person bonds",
     bond_group_4: "NEG bond",
 
     bond_graph_label: "Connection map: four members and eleven combinations",
-    bond_default_status: "All 11 combinations",
+
     bond_motion_label: "Pause waves",
     bond_pick_3: "Li Yongchao · Li Yan",
     bond_chip_3: "Chao·Yan",
@@ -352,32 +350,26 @@ if ('IntersectionObserver' in window) {
 }
 syncBondWave();
 
-let bondSelection = 0;
+let bondSelection = 15;
 function updateBondsCaption() {
-  if (!bondSelection) {
-    bondStatus.textContent = text('bond_default_status');
-    return;
-  }
   const names = bondMembers.filter((_, i) => bondSelection & (1 << i)).map(key => text('name_' + key));
-  const sizeLabel = text('bond_group_' + names.length);
+  const sizeLabel = text(bondSelection === 15 ? 'bond_pick_15' : 'bond_group_' + names.length);
   bondStatus.textContent = sizeLabel + ' · ' + names.join(language === 'en' ? ', ' : '、');
 }
 
 function selectBond(mask) {
   const route = bondRoutes.find(el => Number(el.dataset.route) === mask);
-  if (mask !== 0 && !route) return;
+  if (!route) return;
   bondSelection = mask;
-  bondStage.dataset.filtered = String(mask !== 0);
+  bondStage.dataset.filtered = 'true';
   bondStage.dataset.neg = String(mask === 15);
   bondTags.forEach(el => el.setAttribute('aria-pressed', String(Number(el.dataset.bondFilter) === mask)));
   bondHighlight.replaceChildren();
   activeWavePaths = [];
-  if (route) {
-    for (const item of route.children) {
-      const copy = item.cloneNode(true);
-      bondHighlight.append(copy);
-      if (item.tagName.toLowerCase() === 'path') activeWavePaths.push([item, copy]);
-    }
+  for (const item of route.children) {
+    const copy = item.cloneNode(true);
+    bondHighlight.append(copy);
+    if (item.tagName.toLowerCase() === 'path') activeWavePaths.push([item, copy]);
   }
   updateBondsCaption();
 }
@@ -412,6 +404,7 @@ languageButton.addEventListener('click', () => {
   applyLanguage();
 });
 
+selectBond(15);
 applyLanguage();
 showPageFromHash();
 
