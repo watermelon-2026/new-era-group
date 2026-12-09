@@ -659,35 +659,15 @@ main:has(.content-page:not([hidden])){padding-top:80px}
   margin: 0 auto clamp(47px, 7vw, 108px);
 }
 .neg-founding-inner {
-  display: grid;
-  grid-template-columns: minmax(235px, .82fr) minmax(0, 1.55fr);
-  align-items: center;
-  gap: clamp(22px, 3.5vw, 54px);
-  padding: clamp(22px, 4vw, 54px);
-  border-radius: clamp(18px, 2.3vw, 30px);
-  background: radial-gradient(ellipse at 0% 0%, #e8f2e9, transparent 65%), #f6f9f6;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  width:min(100%,820px);
+  margin-inline:auto;
+  gap:clamp(12px,1.6vw,21px);
+  text-align:center;
 }
-.neg-founding-kicker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: 14px;
-  row-gap: 4px;
-  color: #476454;
-  font: 650 11px/1.5 system-ui, sans-serif;
-  letter-spacing: .13em;
-}
-.neg-live-label { display: inline-flex; align-items: center; gap: 6px; letter-spacing: .05em; }
-.neg-live-label::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #3e8661;
-  box-shadow: 0 0 0 3px #3e86611a;
-}
-.neg-founding h2 { margin: 10px 0 6px; font-size: clamp(22px, 2.4vw, 35px); line-height: 1.2; letter-spacing: -.035em; }
-.neg-founded-date { color: var(--soft-ink); font-size: clamp(12px, 1.1vw, 15px); }
+.neg-founding h2 { margin:0; font-size: clamp(22px, 2.4vw, 35px); line-height: 1.2; letter-spacing: -.035em; }
+.neg-founded-date { margin:0; color: var(--soft-ink); font-size: clamp(12px, 1.1vw, 15px); }
 .neg-live-clock {
   display: grid;
   grid-template-columns: 1.18fr repeat(3, minmax(0, 1fr));
@@ -711,8 +691,6 @@ main:has(.content-page:not([hidden])){padding-top:80px}
 .neg-clock-number { color: #245d43; font: 700 clamp(23px, 4vw, 56px)/1 system-ui, sans-serif; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
 .neg-live-clock > div:first-child .neg-clock-number { color: #fff; }
 @media (max-width: 760px) {
-  .neg-founding-inner { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: clamp(14px, 4vw, 25px); }
-  .neg-founding h2 { margin-top: 7px; }
   .neg-clock-number { font-size: clamp(22px, 6vw, 38px); }
 }
 
@@ -931,7 +909,7 @@ main:has(.content-page:not([hidden])){padding-top:80px}
   letter-spacing:-.02em;
 }
 .bonds-title-mark { margin-inline-start:0; letter-spacing:-.055em; }
-:is(.bonds-intro > p,.journey-copy > p,.neg-founded-date,.neg-live-label) {
+:is(.bonds-intro > p,.journey-copy > p,.neg-founded-date) {
   font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
 }
 .journey-copy > p strong { font-weight:700; }
@@ -1067,8 +1045,6 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
   #home-screen > .neg-founding .neg-founding-inner{
     gap:12px;text-align:center;background:none;padding:6px 0 0;
   }
-  #home-screen > .neg-founding .neg-founding-copy{display:contents}
-  #home-screen > .neg-founding .neg-founding-kicker{display:none}
   #home-screen > .neg-founding h2{order:0;margin:0;font-size:clamp(27px,7.6vw,35px)}
   #home-screen > .neg-founding .neg-live-clock{order:1}
   #home-screen > .neg-founding .neg-founded-date{order:2;margin:0;font-size:clamp(13px,3.6vw,16px)}

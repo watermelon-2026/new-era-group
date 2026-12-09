@@ -62,3 +62,21 @@
 
 /* Let the logo fill the open center on phones without touching either diagonal pair. */
 @media(max-width:720px){#page-bonds .neg-bond-logo{width:34%}}
+
+/* Desktop spread: keep the title together and leave the publish action its own row. */
+@media(min-width:761px){
+  #page-bonds .bonds-intro{display:grid;justify-items:start;gap:clamp(13px,1.5vw,21px);min-width:0}
+  #page-bonds .bonds-intro .section-heading-row{display:contents}
+  #page-bonds .bonds-title{
+    order:0;flex-direction:row;align-items:baseline;gap:.22em;
+    margin:0;font-size:clamp(27px,3.65vw,52px);white-space:nowrap;
+  }
+  #page-bonds .bonds-title-mark{font-size:1.48em}
+  #page-bonds .bonds-intro > p{order:1;margin:0;max-width:min(100%,30rem);text-wrap:balance}
+  #page-bonds .bonds-intro .section-publish{order:2}
+  #page-bonds .neg-bond-logo{width:clamp(72px,30%,140px)}
+  #page-bonds .neg-bond-group h3{font-size:1rem;margin-bottom:9px}
+  #page-bonds .neg-bond-count{font-size:.86rem;min-width:1.45rem;height:1.45rem}
+  #page-bonds .neg-bond-tags{gap:7px}
+  #page-bonds .neg-bond-tag{font-size:1rem;min-height:38px;padding:5px 12px}
+}
