@@ -1085,3 +1085,10 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
   html:lang(en) #home-screen > .journey h2{font-size:clamp(15px,3.95vw,23px);line-height:1.25}
   html:lang(en) #home-screen > .journey p{font-size:clamp(11.5px,3.15vw,16px);line-height:1.52}
 }
+
+/* Optical alignment for the asymmetric Chinese display glyphs on phones. */
+@media(max-width:760px){
+  html:lang(zh) #home-screen > .journey .journey-copy{top:65.5%}
+  html:lang(zh) #home-screen > .journey #journey-heading{transform:translateX(-.22em)}
+}
+@media(max-width:365px){html:lang(zh) #home-screen > .journey .journey-copy{top:67%}}
