@@ -65,7 +65,7 @@ export function setupCarousel(text) {
 
   function attemptVideo(video) {
     if (homeActive && !document.hidden && !motion.matches &&
-        !manuallyPaused && readyToPlay(video) && video.paused) {
+        !manuallyPaused && !video.ended && readyToPlay(video) && video.paused) {
       void video.play().catch(() => {});
     }
   }
@@ -131,7 +131,7 @@ export function setupCarousel(text) {
     const video = videos[current];
     if (video && manuallyPaused) return;
     const startedPlaying = video && slides[current].classList.contains('is-playing');
-    const delay = video && !startedPlaying
+    const delay = video?.ended ? 300 : video && !startedPlaying
       ? Math.max(250, 3500 - (Date.now() - shownAt))
       : Math.max(6000, busyUntil - Date.now() + 200,
           video && Number.isFinite(video.duration) ? (video.duration - video.currentTime) * 1000 + 1500 : 0);
@@ -339,7 +339,7 @@ export function setupCarousel(text) {
     });
     video.addEventListener('ended', () => {
       if (videos[current] !== video) return;
-      if (homeActive && !document.hidden && !motion.matches) showSlide(index + 1);
+      if (homeActive && !document.hidden && !motion.matches && form.hidden) showSlide(index + 1);
       else syncVideoButtons();
     });
   });

@@ -1,4 +1,4 @@
-import { setupCarousel } from './carousel.js?v=2026120902';
+import { setupCarousel } from './carousel.js?v=2026120903';
 
 const translations = {
   zh: {
