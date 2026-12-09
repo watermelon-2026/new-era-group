@@ -31,6 +31,65 @@ export function setupCarousel(text) {
   let connection = null;
   let sending = false;
   let manuallyPaused = false;
+  let shownAt = 0;
+  let returnToBufferedVideo = false;
+  let readySwitch;
+  let stallTimeout;
+  let warmStarted = false;
+
+  function readyToPlay(video) {
+    return video.readyState >= HTMLMediaElement.HAVE_ENOUGH_DATA ||
+      (Number.isFinite(video.duration) && video.buffered.length > 0 &&
+       video.buffered.start(0) <= video.currentTime + 0.1 &&
+       video.buffered.end(0) >= video.duration - 0.12);
+  }
+
+  function warmVideos() {
+    if (warmStarted || motion.matches || navigator.connection?.saveData) return;
+    warmStarted = true;
+    const poster = stage.querySelector('.carousel-video-poster');
+    let started = false;
+    function start() {
+      if (started) return;
+      started = true;
+      clearTimeout(deadline);
+      videos.forEach(video => { if (video) video.preload = 'auto'; });
+    }
+    const deadline = setTimeout(start, 1200);
+    if (!poster || poster.complete) start();
+    else {
+      poster.addEventListener('load', start, { once: true });
+      poster.addEventListener('error', start, { once: true });
+    }
+  }
+
+  function attemptVideo(video) {
+    if (homeActive && !document.hidden && !motion.matches &&
+        !manuallyPaused && readyToPlay(video) && video.paused) {
+      void video.play().catch(() => {});
+    }
+  }
+
+  function videoReady(index) {
+    const video = videos[index];
+    if (!homeActive || document.hidden || motion.matches || !readyToPlay(video)) return;
+    if (index === current) {
+      attemptVideo(video);
+      return;
+    }
+    if (!returnToBufferedVideo || !form.hidden) return;
+    clearTimeout(readySwitch);
+    readySwitch = setTimeout(() => {
+      if (returnToBufferedVideo && homeActive && !document.hidden && !motion.matches && form.hidden && readyToPlay(video)) {
+        returnToBufferedVideo = false;
+        showSlide(index);
+      }
+    }, Math.max(120, 1400 - (Date.now() - shownAt)));
+  }
+
+  function checkReadyVideo() {
+    videos.forEach((video, index) => { if (video) videoReady(index); });
+  }
 
   function syncVideoButtons() {
     const video = videos[current];
@@ -71,10 +130,15 @@ export function setupCarousel(text) {
 
     const video = videos[current];
     if (video && manuallyPaused) return;
-    const playing = video && !video.paused && Number.isFinite(video.duration);
-    const delay = Math.max(6000, busyUntil - Date.now() + 200,
-      playing ? (video.duration - video.currentTime) * 1000 + 1500 : 0);
-    rotation = setTimeout(() => showSlide(current + 1), delay);
+    const startedPlaying = video && slides[current].classList.contains('is-playing');
+    const delay = video && !startedPlaying
+      ? Math.max(250, 3500 - (Date.now() - shownAt))
+      : Math.max(6000, busyUntil - Date.now() + 200,
+          video && Number.isFinite(video.duration) ? (video.duration - video.currentTime) * 1000 + 1500 : 0);
+    rotation = setTimeout(() => {
+      if (video && !startedPlaying && !readyToPlay(video) && !video.error) returnToBufferedVideo = true;
+      showSlide(current + 1);
+    }, delay);
   }
 
   function clearComments() {
@@ -95,6 +159,7 @@ export function setupCarousel(text) {
       void refreshComments();
     }
     scheduleRotation();
+    if (!open) checkReadyVideo();
   }
 
   function validComment(comment) {
@@ -170,15 +235,20 @@ export function setupCarousel(text) {
     if (displayed) scheduleRotation();
   }
 
-  function showSlide(index) {
+  function showSlide(index, manual = false) {
+    clearTimeout(stallTimeout);
+    clearTimeout(readySwitch);
+    if (manual) returnToBufferedVideo = false;
     videos[current]?.pause();
+    slides[current].classList.remove('is-playing');
     current = (index + slides.length) % slides.length;
     manuallyPaused = false;
+    shownAt = Date.now();
     const video = videos[current];
     if (video) {
       video.muted = true;
       if (video.currentTime) video.currentTime = 0;
-      if (homeActive && !document.hidden && !motion.matches) void video.play().catch(() => {});
+      attemptVideo(video);
     }
     toggle.hidden = !activeChannel();
     syncVideoButtons();
@@ -195,12 +265,12 @@ export function setupCarousel(text) {
 
   dots.forEach((dot, index) => {
     dot.addEventListener('click', () => {
-      if (index !== current) showSlide(index);
+      if (index !== current) showSlide(index, true);
     });
     dot.addEventListener('keydown', event => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       event.preventDefault();
-      showSlide(current + (event.key === 'ArrowLeft' ? -1 : 1));
+      showSlide(current + (event.key === 'ArrowLeft' ? -1 : 1), true);
       dots[current].focus();
     });
   });
@@ -215,7 +285,7 @@ export function setupCarousel(text) {
     const vertical = touch.clientY - touchStart.clientY;
     touchStart = null;
     if (Math.abs(horizontal) > 48 && Math.abs(horizontal) > 1.35 * Math.abs(vertical)) {
-      showSlide(current + (horizontal < 0 ? 1 : -1));
+      showSlide(current + (horizontal < 0 ? 1 : -1), true);
     }
   }, { passive: true });
   stage.addEventListener('touchcancel', () => { touchStart = null; });
@@ -225,6 +295,7 @@ export function setupCarousel(text) {
     if (!video) return;
     if (video.paused || video.ended) {
       manuallyPaused = false;
+      if (!readyToPlay(video)) video.preload = 'auto';
       void video.play().catch(() => {});
     } else {
       manuallyPaused = true;
@@ -243,10 +314,29 @@ export function setupCarousel(text) {
     for (const event of ['play', 'playing', 'pause', 'volumechange']) {
       video.addEventListener(event, () => {
         if (videos[current] !== video) return;
+        if (event === 'playing') {
+          returnToBufferedVideo = false;
+          clearTimeout(stallTimeout);
+          slides[index].classList.add('is-playing');
+        }
+        if (event === 'pause') clearTimeout(stallTimeout);
         syncVideoButtons();
         if (event !== 'volumechange') scheduleRotation();
       });
     }
+    for (const event of ['progress', 'canplay', 'canplaythrough']) {
+      video.addEventListener(event, () => videoReady(index));
+    }
+    video.addEventListener('waiting', () => {
+      if (videos[current] !== video || !slides[index].classList.contains('is-playing')) return;
+      clearTimeout(stallTimeout);
+      stallTimeout = setTimeout(() => {
+        if (videos[current] === video && homeActive && !document.hidden && !motion.matches && !manuallyPaused && form.hidden && !readyToPlay(video)) {
+          returnToBufferedVideo = true;
+          showSlide(current + 1);
+        }
+      }, 3500);
+    });
     video.addEventListener('ended', () => {
       if (videos[current] !== video) return;
       if (homeActive && !document.hidden && !motion.matches) showSlide(index + 1);
@@ -308,19 +398,31 @@ export function setupCarousel(text) {
   document.addEventListener('visibilitychange', () => {
     const video = videos[current];
     if (document.hidden) video?.pause();
-    else if (video && homeActive && !manuallyPaused && !motion.matches) void video.play().catch(() => {});
+    else if (video) attemptVideo(video);
+    if (!document.hidden) checkReadyVideo();
     scheduleRotation();
     if (!document.hidden) void refreshComments();
   });
-  motion.addEventListener('change', scheduleRotation);
+  motion.addEventListener('change', () => {
+    if (motion.matches) videos[current]?.pause();
+    else {
+      warmVideos();
+      checkReadyVideo();
+    }
+    scheduleRotation();
+  });
   setInterval(refreshComments, 14000);
 
   return {
     setHomeActive(active) {
       if (homeActive === active) return;
       homeActive = active;
-      if (active) showSlide(current);
-      else {
+      if (active) {
+        warmVideos();
+        showSlide(current);
+      } else {
+        clearTimeout(readySwitch);
+        clearTimeout(stallTimeout);
         videos[current]?.pause();
         setComposer(false);
         clearComments();

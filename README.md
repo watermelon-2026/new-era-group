@@ -8,7 +8,7 @@
 
 | 页面 | 内容 |
 | --- | --- |
-| [首页](https://watermelon-2026.github.io/new-era-group/#home) | 五张封面轮播及各自的弹幕、四地赴厦的城市轨迹示意、厂牌成立计时 |
+| [首页](https://watermelon-2026.github.io/new-era-group/#home) | 一段视频、五张照片及各自的弹幕、四地赴厦的城市轨迹示意、厂牌成立计时 |
 | [厂牌成员](https://watermelon-2026.github.io/new-era-group/#about) | 李永超、刘一韬、张旭宁和李妍的头像围绕厂牌标志缓慢旋转，可暂停和恢复 |
 | [线下活动](https://watermelon-2026.github.io/new-era-group/#edu) | 厂牌活动栏目，目前等待首条公开记录 |
 | [NEG 的羁绊](https://watermelon-2026.github.io/new-era-group/#bonds) | 四人的交集图，点击成员头像可突出对应区域 |
@@ -35,7 +35,7 @@ python3 -m http.server 8000
 | [index.html](index.html) | 页面结构、首页内联 SVG 轨迹、成立时间、版本检查入口 |
 | [styles.css](styles.css) | 布局、封面轮播、字体、成员旋转和响应式样式 |
 | [app.js](app.js) | 中英文文案、导航、羁绊图交互、成立计时和动效控制 |
-| [carousel.js](carousel.js) | 轮播切换、弹幕显示和隐藏、匿名发送与接口调用 |
+| [carousel.js](carousel.js) | 封面优先、视频缓冲与轮播切换、弹幕显示和匿名发送 |
 | [site-version.json](site-version.json) | 线上版本号 |
 | [assets/cover/](assets/cover/) | 五张 WebP 封面和红白两版厂牌标志 |
 | [assets/members/](assets/members/) | 四位成员照片 |
@@ -50,7 +50,7 @@ python3 -m http.server 8000
 
 ### 弹幕维护
 
-弹幕由 Cloudflare Worker 提供接口，D1 保存内容。前端从 `index.html` 的 `danmaku-api` 读取接口地址，再由 `carousel.js` 调用 `/v1/comments`。五张静态轮播的频道是 `neg-home-01.png` 到 `neg-home-05.png`，与页面的 `data-channel` 一一对应，时间参数为 `0`。
+弹幕由 Cloudflare Worker 提供接口，D1 保存内容。前端从 `index.html` 的 `danmaku-api` 读取接口地址，再由 `carousel.js` 调用 `/v1/comments`。视频使用 `neg-home-06.mp4`，五张照片使用 `neg-home-01.png` 到 `neg-home-05.png`。频道和各张轮播的 `data-channel` 一一对应，时间参数为 `0`。视频封面优先加载，未缓冲好时继续轮播照片，缓冲就绪后再回到视频。
 
 - 更新封面时，在 `styles.css` 修改对应图片路径。沿用该封面的频道即可接续原有弹幕。
 - 新增轮播时，补齐封面、切换按钮和页面的 `data-channel`，并将同一频道加入 Worker 允许名单。

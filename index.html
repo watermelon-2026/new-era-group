@@ -7,12 +7,12 @@
   <meta name="description" content="新时代集团（NEG）官网，介绍厂牌成员、NEG 的羁绊和线下活动。">
   <meta name="danmaku-api" content="https://lyc-space-danmaku.lycgosh.workers.dev">
   <title>新时代集团官网</title>
-  <link rel="stylesheet" href="styles.css?v=2026120901">
+  <link rel="stylesheet" href="styles.css?v=2026120902">
   <link rel="preload" as="image" href="assets/cover/neg-home-06-poster.webp">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&amp;family=ZCOOL+XiaoWei&amp;display=swap">
-  <script type="module" src="app.js?v=2026120901"></script>
+  <script type="module" src="app.js?v=2026120902"></script>
   <!-- Keep this release number in sync with site-version.json; version any changed CSS or JS URLs. -->
-  <meta name="neg-site-version" content="2026120901">
+  <meta name="neg-site-version" content="2026120902">
   <link rel="icon" href="favicon.ico?v=2026120809" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64">
   <script>
     (() => {
@@ -98,8 +98,9 @@
     <section id="home-screen" class="site-shell home-page" data-page="home" aria-labelledby="home-title">
       <div class="home-carousel" id="home-carousel" data-slide="0">
         <div class="carousel-stage">
-          <div class="carousel-slide slide-video is-active" aria-hidden="true">
-            <video src="assets/cover/neg-home-06.mp4" poster="assets/cover/neg-home-06-poster.webp" width="960" height="540" preload="metadata" muted playsinline></video>
+          <div class="carousel-slide slide-video is-active" data-channel="neg-home-06.mp4" aria-hidden="true">
+            <img class="carousel-video-poster" src="assets/cover/neg-home-06-poster.webp" width="960" height="540" fetchpriority="high" decoding="async" alt="">
+            <video src="assets/cover/neg-home-06.mp4" width="960" height="540" preload="none" muted playsinline></video>
           </div>
           <div class="carousel-slide slide-leaf" data-channel="neg-home-01.png" aria-hidden="true"></div>
           <div class="carousel-slide slide-amber" data-channel="neg-home-02.png" aria-hidden="true"></div>
@@ -124,7 +125,7 @@
             <button type="button" class="icon-button" id="carousel-video-play" aria-label="播放视频">▶</button>
             <button type="button" class="icon-button" id="carousel-video-sound" aria-label="开启声音" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="video-muted-mark" d="m16 10 5 5m0-5-5 5"/><path class="video-audible-mark" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></button>
           </div>
-          <button type="button" id="danmaku-toggle" hidden class="icon-button danmaku-button" aria-controls="danmaku-form" aria-expanded="false" data-i18n-label="danmaku_label" data-i18n-title="danmaku_label" aria-label="弹幕" title="弹幕">
+          <button type="button" id="danmaku-toggle" class="icon-button danmaku-button" aria-controls="danmaku-form" aria-expanded="false" data-i18n-label="danmaku_label" data-i18n-title="danmaku_label" aria-label="弹幕" title="弹幕">
             <svg class="neg-danmaku-glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
               <text x="1" y="18" fill="currentColor" font-size="17" font-weight="550">弹</text>
       <path d="m17 20 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>

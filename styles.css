@@ -961,3 +961,12 @@ main:has(.content-page:not([hidden])){padding-top:80px}
 #home-screen .carousel-video-tools button:is(:hover,:focus-visible){background:#0008}
 #carousel-video-sound[aria-pressed=true] .video-muted-mark,#carousel-video-sound[aria-pressed=false] .video-audible-mark{display:none}
 @media(max-width:760px){#home-screen .carousel-video-tools{right:calc(var(--neg-mobile-gutter, 16px) - 10px);bottom:0;gap:0}}
+
+/* Display the real poster immediately; reveal video only once frames are playing. */
+#home-screen .slide-video :is(.carousel-video-poster,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+#home-screen .slide-video video{opacity:0}
+#home-screen .slide-video.is-playing video{opacity:1}
+#home-screen .slide-video.is-playing .carousel-video-poster{visibility:hidden}
+/* Keep comments at the existing right edge, with two matching player controls alongside. */
+#home-screen .carousel-video-tools{right:68px}
+@media(max-width:760px){#home-screen .carousel-video-tools{right:calc(var(--neg-mobile-gutter, 16px) + 34px)}}
