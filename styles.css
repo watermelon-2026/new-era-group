@@ -1086,9 +1086,19 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
   html:lang(en) #home-screen > .journey p{font-size:clamp(11.5px,3.15vw,16px);line-height:1.52}
 }
 
-/* Optical alignment for the asymmetric Chinese display glyphs on phones. */
+
+/* Reserve the northwest opening for the two sentences, with a separate two-line title. */
 @media(max-width:760px){
-  html:lang(zh) #home-screen > .journey .journey-copy{top:65.5%}
-  html:lang(zh) #home-screen > .journey #journey-heading{transform:translateX(-.22em)}
+  html:lang(zh) #home-screen > .journey .journey-copy{display:contents}
+  html:lang(zh) #home-screen > .journey #journey-heading{
+    position:absolute;left:max(10px,3vw);top:54.5%;width:min(40%,235px);
+    transform:translateY(-35%);margin:0;text-align:center;
+    font-size:clamp(22px,6.6vw,35px);line-height:1.15;
+  }
+  html:lang(zh) #home-screen > .journey #journey-heading > span{display:block}
+  html:lang(zh) #home-screen > .journey #journey-heading > wbr{display:none}
+  html:lang(zh) #home-screen > .journey .journey-copy > p{
+    position:absolute;left:var(--neg-mobile-gutter,14px);top:16%;
+    width:min(56%,290px);margin:0;transform:translateY(-50%);
+  }
 }
-@media(max-width:365px){html:lang(zh) #home-screen > .journey .journey-copy{top:67%}}
