@@ -951,3 +951,13 @@ main:has(.content-page:not([hidden])){padding-top:80px}
   font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
 }
 .journey-copy > p strong { font-weight:700; }
+
+/* A video uses the same fixed frame as photo slides. */
+#home-screen .slide-video{background:#171d19;pointer-events:none}
+#home-screen .slide-video video{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+#home-screen .carousel-video-tools{position:absolute;right:20px;bottom:10px;display:flex;gap:4px}
+#home-screen :is(.carousel-video-tools,.danmaku-button)[hidden]{display:none}
+#home-screen .carousel-video-tools button{color:white;min-width:44px;min-height:44px;text-shadow:0 1px 4px #000c;filter:drop-shadow(0 1px 3px #0008)}
+#home-screen .carousel-video-tools button:is(:hover,:focus-visible){background:#0008}
+#carousel-video-sound[aria-pressed=true] .video-muted-mark,#carousel-video-sound[aria-pressed=false] .video-audible-mark{display:none}
+@media(max-width:760px){#home-screen .carousel-video-tools{right:calc(var(--neg-mobile-gutter, 16px) - 10px);bottom:0;gap:0}}

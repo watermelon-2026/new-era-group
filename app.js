@@ -1,4 +1,4 @@
-import { setupCarousel } from './carousel.js?v=20261208';
+import { setupCarousel } from './carousel.js?v=2026120901';
 
 const translations = {
   zh: {
@@ -57,6 +57,11 @@ const translations = {
     footer_home: '返回首页',
     carousel_pages: '轮播切换',
     carousel_slide: '第 {index} 张',
+    carousel_video: '第 {index} 张：视频',
+    carousel_play: '播放视频',
+    carousel_pause: '暂停视频',
+    carousel_sound_on: '开启声音',
+    carousel_sound_off: '静音',
     danmaku_label: '弹幕',
     danmaku_input_label: '弹幕内容',
     danmaku_placeholder: '发一条弹幕',
@@ -126,6 +131,11 @@ const translations = {
     footer_home: 'Back to home',
     carousel_pages: 'Carousel slides',
     carousel_slide: 'Slide {index}',
+    carousel_video: 'Slide {index}: video',
+    carousel_play: 'Play video',
+    carousel_pause: 'Pause video',
+    carousel_sound_on: 'Unmute',
+    carousel_sound_off: 'Mute',
     danmaku_label: 'Live comments',
     danmaku_input_label: 'Comment text',
     danmaku_placeholder: 'Write a comment',

@@ -1,7 +1,11 @@
 export function setupCarousel(text) {
   const carousel = document.getElementById('home-carousel');
   const stage = carousel.querySelector('.carousel-stage');
-  const slides = [...stage.querySelectorAll('[data-channel]')];
+  const slides = [...stage.querySelectorAll('.carousel-slide')];
+  const videos = slides.map(slide => slide.querySelector('video'));
+  const videoTools = carousel.querySelector('.carousel-video-tools');
+  const play = document.getElementById('carousel-video-play');
+  const sound = document.getElementById('carousel-video-sound');
   const dots = [...carousel.querySelectorAll('.dot')];
   const layer = document.getElementById('danmaku-layer');
   const toggle = document.getElementById('danmaku-toggle');
@@ -26,6 +30,20 @@ export function setupCarousel(text) {
   let statusKey = '';
   let connection = null;
   let sending = false;
+  let manuallyPaused = false;
+
+  function syncVideoButtons() {
+    const video = videos[current];
+    videoTools.hidden = !video;
+    if (!video) return;
+    const playing = !video.paused && !video.ended;
+    play.textContent = playing ? 'Ⅱ' : '▶';
+    play.title = text(playing ? 'carousel_pause' : 'carousel_play');
+    play.setAttribute('aria-label', play.title);
+    sound.title = text(video.muted ? 'carousel_sound_on' : 'carousel_sound_off');
+    sound.setAttribute('aria-label', sound.title);
+    sound.setAttribute('aria-pressed', String(!video.muted));
+  }
 
   try { display.checked = localStorage.getItem('neg-danmaku-display') !== 'off'; } catch {}
 
@@ -51,7 +69,11 @@ export function setupCarousel(text) {
     clearTimeout(rotation);
     if (!homeActive || document.hidden || !form.hidden || motion.matches) return;
 
-    const delay = Math.max(6000, busyUntil - Date.now() + 200);
+    const video = videos[current];
+    if (video && manuallyPaused) return;
+    const playing = video && !video.paused && Number.isFinite(video.duration);
+    const delay = Math.max(6000, busyUntil - Date.now() + 200,
+      playing ? (video.duration - video.currentTime) * 1000 + 1500 : 0);
     rotation = setTimeout(() => showSlide(current + 1), delay);
   }
 
@@ -132,7 +154,7 @@ export function setupCarousel(text) {
   }
 
   async function refreshComments() {
-    if (!homeActive || document.hidden || (!display.checked && form.hidden)) return;
+    if (!homeActive || document.hidden || !activeChannel() || (!display.checked && form.hidden)) return;
 
     const version = revision;
     const comments = await readChannel(activeChannel());
@@ -149,7 +171,17 @@ export function setupCarousel(text) {
   }
 
   function showSlide(index) {
+    videos[current]?.pause();
     current = (index + slides.length) % slides.length;
+    manuallyPaused = false;
+    const video = videos[current];
+    if (video) {
+      video.muted = true;
+      if (video.currentTime) video.currentTime = 0;
+      if (homeActive && !document.hidden && !motion.matches) void video.play().catch(() => {});
+    }
+    toggle.hidden = !activeChannel();
+    syncVideoButtons();
     carousel.dataset.slide = String(current);
     slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
     dots.forEach((dot, i) => dot.setAttribute('aria-pressed', String(i === current)));
@@ -188,6 +220,39 @@ export function setupCarousel(text) {
   }, { passive: true });
   stage.addEventListener('touchcancel', () => { touchStart = null; });
 
+  play.addEventListener('click', () => {
+    const video = videos[current];
+    if (!video) return;
+    if (video.paused || video.ended) {
+      manuallyPaused = false;
+      void video.play().catch(() => {});
+    } else {
+      manuallyPaused = true;
+      video.pause();
+    }
+    scheduleRotation();
+  });
+  sound.addEventListener('click', () => {
+    const video = videos[current];
+    if (!video) return;
+    video.muted = !video.muted;
+    syncVideoButtons();
+  });
+  videos.forEach((video, index) => {
+    if (!video) return;
+    for (const event of ['play', 'playing', 'pause', 'volumechange']) {
+      video.addEventListener(event, () => {
+        if (videos[current] !== video) return;
+        syncVideoButtons();
+        if (event !== 'volumechange') scheduleRotation();
+      });
+    }
+    video.addEventListener('ended', () => {
+      if (videos[current] !== video) return;
+      if (homeActive && !document.hidden && !motion.matches) showSlide(index + 1);
+      else syncVideoButtons();
+    });
+  });
   toggle.addEventListener('click', () => setComposer(form.hidden));
   document.addEventListener('pointerdown', event => {
     if (!form.hidden && !form.contains(event.target) && !toggle.contains(event.target)) setComposer(false);
@@ -241,6 +306,9 @@ export function setupCarousel(text) {
   });
 
   document.addEventListener('visibilitychange', () => {
+    const video = videos[current];
+    if (document.hidden) video?.pause();
+    else if (video && homeActive && !manuallyPaused && !motion.matches) void video.play().catch(() => {});
     scheduleRotation();
     if (!document.hidden) void refreshComments();
   });
@@ -253,14 +321,16 @@ export function setupCarousel(text) {
       homeActive = active;
       if (active) showSlide(current);
       else {
+        videos[current]?.pause();
         setComposer(false);
         clearComments();
       }
     },
     updateLanguage() {
       dots.forEach((dot, index) => {
-        dot.setAttribute('aria-label', text('carousel_slide').replace('{index}', String(index + 1)));
+        dot.setAttribute('aria-label', text(videos[index] ? 'carousel_video' : 'carousel_slide').replace('{index}', String(index + 1)));
       });
+      syncVideoButtons();
       setStatus(statusKey);
     }
   };
