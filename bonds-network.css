@@ -80,3 +80,28 @@
   #page-bonds .neg-bond-tags{gap:7px}
   #page-bonds .neg-bond-tag{font-size:1rem;min-height:38px;padding:5px 12px}
 }
+
+/* Desktop: a left editorial column and one full-size network stage on the right. */
+@media(min-width:761px){
+  #page-bonds{width:min(calc(100% - 2 * clamp(20px,3vw,56px)),1450px)}
+  #page-bonds .bonds-panel{
+    display:grid;grid-template-columns:minmax(0,.68fr) minmax(0,1fr);
+    grid-template-rows:minmax(min-content,1fr) auto;
+    gap:clamp(18px,3vw,48px);padding:clamp(4px,1.5vw,22px) 0;
+  }
+  #page-bonds .bonds-intro{
+    grid-column:1;grid-row:1;align-self:start;
+    padding-top:clamp(7px,2vw,30px);
+  }
+  #page-bonds .neg-bond-filter{
+    grid-column:1;grid-row:2;align-self:end;
+    padding-bottom:clamp(6px,2.5vw,36px);
+  }
+  #page-bonds .neg-bond-groups{
+    grid-template-columns:minmax(0,1fr);row-gap:clamp(12px,1.45vw,21px);
+  }
+  #page-bonds .neg-bond-figure{
+    grid-column:2;grid-row:1 / span 2;align-self:center;
+    width:100%;max-width:none;margin:0;
+  }
+}
