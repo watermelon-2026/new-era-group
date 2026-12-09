@@ -33,6 +33,26 @@ const translations = {
     nav_about: '厂牌成员',
     nav_edu: '线下活动',
     nav_bonds: 'NEG 的羁绊',
+    bond_filter_title: "按组合看羁绊",
+    bond_filter_tip: "点一个标签，图上对应的连线会亮起来。",
+    bond_reset: "全部组合",
+    bond_group_2: "两人羁绊",
+    bond_group_3: "三人羁绊",
+    bond_group_4: "NEG 羁绊",
+    bond_photos: "成员照片",
+    bond_graph_label: "四位成员、十一组羁绊的连线图",
+    bond_default_status: "全部 11 组 · 4 位成员",
+    bond_pick_3: "李永超 · 李妍",
+    bond_pick_5: "李永超 · 张旭宁",
+    bond_pick_9: "李永超 · 刘一韬",
+    bond_pick_6: "李妍 · 张旭宁",
+    bond_pick_10: "李妍 · 刘一韬",
+    bond_pick_12: "张旭宁 · 刘一韬",
+    bond_pick_7: "李永超 · 李妍 · 张旭宁",
+    bond_pick_11: "李永超 · 李妍 · 刘一韬",
+    bond_pick_13: "李永超 · 张旭宁 · 刘一韬",
+    bond_pick_14: "李妍 · 张旭宁 · 刘一韬",
+    bond_pick_15: "四人齐聚",
     nav_contact: '联系我们',
     menu_open: '打开导航',
     menu_close: '关闭导航',
@@ -48,9 +68,6 @@ const translations = {
     events_empty: '暂无公开活动记录。',
     bonds_title_tail: '的羁绊',
     bonds_intro: '四个人，各有各的轨迹。重叠的那一部分，叫 NEG。',
-    bonds_center_label: 'NEG，四人的共同交集',
-    bonds_default: '点选头像，单独看每个人的圆。',
-    bonds_selected: '正在看{member}的圆。点中央的 NEG，回到四人视图。',
     contact_place: '厦门大学 · 海洋环境生态学研究组',
     contact_address: '厦门市翔安区翔安南路 4221-106 号',
     contact_ceg: '厦门大学 CEG 官网',
@@ -107,6 +124,26 @@ const translations = {
     nav_about: 'Members',
     nav_edu: 'Offline Events',
     nav_bonds: 'NEG Bonds',
+    bond_filter_title: "Explore the bonds",
+    bond_filter_tip: "Select a group to light up its connections.",
+    bond_reset: "All combinations",
+    bond_group_2: "Two-person bonds",
+    bond_group_3: "Three-person bonds",
+    bond_group_4: "NEG bond",
+    bond_photos: "Member photos",
+    bond_graph_label: "Connection map: four members and eleven combinations",
+    bond_default_status: "All 11 combinations · 4 members",
+    bond_pick_3: "Li Yongchao · Li Yan",
+    bond_pick_5: "Li Yongchao · Zhang Xuning",
+    bond_pick_9: "Li Yongchao · Liu Yitao",
+    bond_pick_6: "Li Yan · Zhang Xuning",
+    bond_pick_10: "Li Yan · Liu Yitao",
+    bond_pick_12: "Zhang Xuning · Liu Yitao",
+    bond_pick_7: "Li Yongchao · Li Yan · Zhang Xuning",
+    bond_pick_11: "Li Yongchao · Li Yan · Liu Yitao",
+    bond_pick_13: "Li Yongchao · Zhang Xuning · Liu Yitao",
+    bond_pick_14: "Li Yan · Zhang Xuning · Liu Yitao",
+    bond_pick_15: "All four",
     nav_contact: 'Contact',
     menu_open: 'Open navigation',
     menu_close: 'Close navigation',
@@ -122,9 +159,6 @@ const translations = {
     events_empty: 'No public event records yet.',
     bonds_title_tail: 'Bonds',
     bonds_intro: 'Four people, four paths. Where they overlap is NEG.',
-    bonds_center_label: 'NEG, the intersection of all four members',
-    bonds_default: 'Select an avatar to highlight that member’s circle.',
-    bonds_selected: 'Highlighting {member}’s circle. Select NEG to show all four.',
     contact_place: 'Coastal Ecology Group, Xiamen University',
     contact_address: '4221-106 Xiang’an South Road, Xiang’an District, Xiamen',
     contact_ceg: 'Xiamen University CEG website',
@@ -169,8 +203,7 @@ const legacySections = new Map([
   ['edu-degree', 'edu'],
   ['edu-course', 'edu']
 ]);
-const bondsMap = document.getElementById('bonds-map');
-const bondsCaption = document.getElementById('bonds-caption');
+const bondsPanel = document.querySelector('#page-bonds .bonds-panel');
 let activePage;
 
 function setMenu(open) {
@@ -216,26 +249,46 @@ nav.addEventListener('click', event => {
 });
 window.addEventListener('hashchange', showPageFromHash);
 
+const bondMembers = ['yongchao', 'yan', 'xuning', 'yitao'];
+const bondStage = bondsPanel.querySelector('[data-bond-network]');
+const bondStatus = bondsPanel.querySelector('#neg-bond-status');
+const bondHighlight = bondsPanel.querySelector('#neg-bond-highlight');
+const bondGallery = bondsPanel.querySelector('.neg-bond-gallery');
+const bondRoutes = [...bondsPanel.querySelectorAll('[data-route]')];
+const bondTags = [...bondsPanel.querySelectorAll('button[data-bond-filter]')];
+const bondNodes = [...bondsPanel.querySelectorAll('[data-person]')];
+const bondPhotos = [...bondsPanel.querySelectorAll('[data-photo-person]')];
+let bondSelection = 0;
 function updateBondsCaption() {
-  const selection = bondsMap.dataset.selection;
-  bondsCaption.textContent = selection === 'all'
-    ? text('bonds_default')
-    : text('bonds_selected').replace('{member}', text('name_' + selection));
+  if (!bondSelection) {
+    bondStatus.textContent = text('bond_default_status');
+    return;
+  }
+  const names = bondMembers.filter((_, i) => bondSelection & (1 << i)).map(key => text('name_' + key));
+  const sizeLabel = text('bond_group_' + names.length);
+  bondStatus.textContent = sizeLabel + ' · ' + names.join(language === 'en' ? ', ' : '、');
 }
 
-bondsMap.addEventListener('click', event => {
-  const button = event.target.closest('button[data-bond]');
-  if (!button) return;
-
-  const selection = button.dataset.bond;
-  bondsMap.dataset.selection = selection;
-  for (const option of bondsMap.querySelectorAll('button[data-bond]')) {
-    option.setAttribute('aria-pressed', String(option === button));
-  }
-  for (const circle of bondsMap.querySelectorAll('[data-circle]')) {
-    circle.classList.toggle('is-selected', circle.dataset.circle === selection);
+function selectBond(mask) {
+  const route = bondRoutes.find(el => Number(el.dataset.route) === mask);
+  if (mask !== 0 && !route) return;
+  bondSelection = mask;
+  bondStage.dataset.filtered = String(mask !== 0);
+  bondStage.dataset.neg = String(mask === 15);
+  bondTags.forEach(el => el.setAttribute('aria-pressed', String(Number(el.dataset.bondFilter) === mask)));
+  bondNodes.forEach(el => el.classList.toggle('is-muted', !!mask && !(mask & (1 << Number(el.dataset.person)))));
+  bondPhotos.forEach(el => { el.hidden = !!mask && !(mask & (1 << Number(el.dataset.photoPerson))); });
+  bondGallery.dataset.count = String(bondPhotos.filter(el => !el.hidden).length);
+  bondHighlight.replaceChildren();
+  if (route) {
+    for (const line of route.children) bondHighlight.append(line.cloneNode(true));
   }
   updateBondsCaption();
+}
+
+bondsPanel.addEventListener('click', event => {
+  const option = event.target.closest('button[data-bond-filter]');
+  if (option) selectBond(Number(option.dataset.bondFilter));
 });
 
 function applyLanguage() {
