@@ -999,3 +999,15 @@ main:has(.content-page:not([hidden])){padding-top:80px}
 .section-publish{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;padding:.45rem .85rem;border-radius:.65rem;background:var(--accent);color:#fff;text-decoration:none;font-size:clamp(.82rem,1.15vw,.98rem);font-weight:750;line-height:1.15;white-space:nowrap}
 .section-publish:hover{background:#17472e;color:#fff}
 .section-publish span:first-child{font-size:1.1em;font-weight:700}
+/* Balance the two columns where the bonds headline and action would otherwise stack. */
+@media (min-width:721px) and (max-width:1160px) {
+  .bonds-panel{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+}
+@media (max-width:365px) {
+  .bonds-title{font-size:1.58rem}
+  .bonds-title-mark{font-size:1.62em}
+}
+@media (max-width:365px) {
+  .section-heading-row{column-gap:.35rem}
+  .section-publish{padding-inline:.42rem}
+}
