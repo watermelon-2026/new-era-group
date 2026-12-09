@@ -649,6 +649,7 @@ main:has(.content-page:not([hidden])){padding-top:80px}
 .journey h2:lang(zh) > span { white-space: nowrap; }
 @media (max-width: 760px) {
   #home-screen > .journey { grid-template-columns: 1fr; gap: 15px; }
+  #home-screen > .journey .journey-copy { text-align: center; }
   .journey figure { max-width: 490px; }
 }
 
