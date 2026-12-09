@@ -39,9 +39,10 @@ const translations = {
     bond_group_2: "两人羁绊",
     bond_group_3: "三人羁绊",
     bond_group_4: "NEG 羁绊",
-    bond_photos: "成员照片",
+
     bond_graph_label: "四位成员、十一组羁绊的连线图",
-    bond_default_status: "全部 11 组 · 4 位成员",
+    bond_default_status: "全部 11 组",
+    bond_motion_label: "暂停波浪",
     bond_pick_3: "李永超 · 李妍",
     bond_pick_5: "李永超 · 张旭宁",
     bond_pick_9: "李永超 · 刘一韬",
@@ -130,9 +131,10 @@ const translations = {
     bond_group_2: "Two-person bonds",
     bond_group_3: "Three-person bonds",
     bond_group_4: "NEG bond",
-    bond_photos: "Member photos",
+
     bond_graph_label: "Connection map: four members and eleven combinations",
-    bond_default_status: "All 11 combinations · 4 members",
+    bond_default_status: "All 11 combinations",
+    bond_motion_label: "Pause waves",
     bond_pick_3: "Li Yongchao · Li Yan",
     bond_pick_5: "Li Yongchao · Zhang Xuning",
     bond_pick_9: "Li Yongchao · Liu Yitao",
@@ -253,11 +255,64 @@ const bondMembers = ['yongchao', 'yan', 'xuning', 'yitao'];
 const bondStage = bondsPanel.querySelector('[data-bond-network]');
 const bondStatus = bondsPanel.querySelector('#neg-bond-status');
 const bondHighlight = bondsPanel.querySelector('#neg-bond-highlight');
-const bondGallery = bondsPanel.querySelector('.neg-bond-gallery');
+const bondMotion = bondsPanel.querySelector('.neg-bond-motion');
 const bondRoutes = [...bondsPanel.querySelectorAll('[data-route]')];
 const bondTags = [...bondsPanel.querySelectorAll('button[data-bond-filter]')];
-const bondNodes = [...bondsPanel.querySelectorAll('[data-person]')];
-const bondPhotos = [...bondsPanel.querySelectorAll('[data-photo-person]')];
+// Keep the endpoints and meeting points fixed while the middle of each thread undulates.
+const reduceBondMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const wavePaths = bondRoutes.flatMap(route => [...route.querySelectorAll('path')]).map((path, i) => {
+  const rest = path.getAttribute('d');
+  const base = rest.match(/-?\d+(?:\.\d+)?/g).map(Number);
+  const dx = base[6] - base[0], dy = base[7] - base[1];
+  const length = Math.hypot(dx, dy) || 1;
+  return { path, rest, base, nx: -dy / length, ny: dx / length, phase: i * 1.37, amplitude: Math.min(19, length * .085), rate: .77 + (i % 5) * .066 };
+});
+let activeWavePaths = [];
+let wavePaused = false;
+let waveVisible = !('IntersectionObserver' in window);
+let waveFrame = 0, previousWaveStamp = null, waveTime = 0;
+function waveTick(now) {
+  waveFrame = 0;
+  if (wavePaused || reduceBondMotion.matches || !waveVisible || document.hidden) {
+    previousWaveStamp = null;
+    return;
+  }
+  if (previousWaveStamp === null || now - previousWaveStamp >= 29) {
+    if (previousWaveStamp !== null) waveTime += Math.min(55, now - previousWaveStamp) / 1000;
+    previousWaveStamp = now;
+    for (const {path, base, nx, ny, phase, amplitude, rate} of wavePaths) {
+      const a = Math.sin(waveTime * rate + phase) * amplitude;
+      const b = Math.sin(waveTime * rate + phase + 2.28) * amplitude;
+      const [x,y,cx,cy,dx,dy,endX,endY] = base;
+      path.setAttribute('d', 'M' + x + ' ' + y + ' C' + (cx+nx*a).toFixed(1) + ' ' + (cy+ny*a).toFixed(1) + ' ' + (dx+nx*b).toFixed(1) + ' ' + (dy+ny*b).toFixed(1) + ' ' + endX + ' ' + endY);
+    }
+    for (const [original, clone] of activeWavePaths) clone.setAttribute('d', original.getAttribute('d'));
+  }
+  waveFrame = requestAnimationFrame(waveTick);
+}
+function syncBondWave() {
+  bondMotion.hidden = reduceBondMotion.matches;
+  bondMotion.setAttribute('aria-pressed', String(wavePaused));
+  if (reduceBondMotion.matches) {
+    for (const {path, rest} of wavePaths) path.setAttribute('d', rest);
+    for (const [original, clone] of activeWavePaths) clone.setAttribute('d', original.getAttribute('d'));
+  }
+  if (wavePaused || reduceBondMotion.matches || !waveVisible || document.hidden) {
+    if (waveFrame) cancelAnimationFrame(waveFrame);
+    waveFrame = 0;
+    previousWaveStamp = null;
+  } else if (!waveFrame) {
+    waveFrame = requestAnimationFrame(waveTick);
+  }
+}
+bondMotion.addEventListener('click', () => { wavePaused = !wavePaused; syncBondWave(); });
+reduceBondMotion.addEventListener?.('change', syncBondWave);
+document.addEventListener('visibilitychange', syncBondWave);
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => { waveVisible = entry.isIntersecting; syncBondWave(); }).observe(bondStage);
+}
+syncBondWave();
+
 let bondSelection = 0;
 function updateBondsCaption() {
   if (!bondSelection) {
@@ -276,12 +331,14 @@ function selectBond(mask) {
   bondStage.dataset.filtered = String(mask !== 0);
   bondStage.dataset.neg = String(mask === 15);
   bondTags.forEach(el => el.setAttribute('aria-pressed', String(Number(el.dataset.bondFilter) === mask)));
-  bondNodes.forEach(el => el.classList.toggle('is-muted', !!mask && !(mask & (1 << Number(el.dataset.person)))));
-  bondPhotos.forEach(el => { el.hidden = !!mask && !(mask & (1 << Number(el.dataset.photoPerson))); });
-  bondGallery.dataset.count = String(bondPhotos.filter(el => !el.hidden).length);
   bondHighlight.replaceChildren();
+  activeWavePaths = [];
   if (route) {
-    for (const line of route.children) bondHighlight.append(line.cloneNode(true));
+    for (const item of route.children) {
+      const copy = item.cloneNode(true);
+      bondHighlight.append(copy);
+      if (item.tagName.toLowerCase() === 'path') activeWavePaths.push([item, copy]);
+    }
   }
   updateBondsCaption();
 }
