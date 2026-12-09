@@ -1054,9 +1054,9 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
 
 /* Give the mobile bonds headline and member action separate visual anchors. */
 @media(max-width:720px){
-  #page-bonds .section-heading-row{column-gap:.75rem}
-  #page-bonds .section-publish{margin-inline-start:auto}
-  #page-bonds .section-publish-label{font-size:1.0625rem}
+  #page-bonds .section-heading-row,#page-edu .section-heading-row{column-gap:.75rem}
+  #page-bonds .section-publish,#page-edu .section-publish{margin-inline-start:auto}
+  #page-bonds .section-publish-label,#page-edu .section-publish-label{font-size:1.0625rem}
 }
 
 @media(max-width:405px){
@@ -1064,6 +1064,28 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
   #page-bonds .bonds-title-mark{font-size:1.48em}
 }
 @media(max-width:760px), (max-width:1000px) and (pointer:coarse){
-  .original-header .main-nav{justify-content:center;column-gap:clamp(4px,1.7vw,8px)}
-  .original-header .main-nav a{font-size:clamp(11.5px,3.45vw,16px)}
+  .original-header .main-nav{justify-content:space-between;column-gap:4px}
+  .original-header .main-nav a{font-size:clamp(11.65px,3.68vw,18px)}
+}
+
+/* Mobile homepage: map to the right, copy in the southwest opening. */
+@media(max-width:760px){
+  #home-screen > .journey{position:relative;width:100%;gap:0;overflow:hidden}
+  #home-screen > .journey figure{width:min(99%,490px);justify-self:end;transform:translateX(13.5%)}
+  #home-screen > .journey .journey-motion-toggle{display:none!important}
+  #home-screen > .journey .journey-copy{
+    position:absolute;left:var(--neg-mobile-gutter,14px);top:66%;
+    transform:translateY(-50%);width:min(41%,245px);text-align:center;
+  }
+  #home-screen > .journey h2{font-size:clamp(15px,3.95vw,23px);line-height:1.25}
+  #home-screen > .journey p{margin-top:.55em;font-size:clamp(11.5px,3.15vw,16px);line-height:1.52}
+  #home-screen > .journey strong{margin-top:.25em}
+  #home-screen > .neg-founding .neg-founding-inner{
+    gap:12px;text-align:center;background:none;padding:6px 0 0;
+  }
+  #home-screen > .neg-founding .neg-founding-copy{display:contents}
+  #home-screen > .neg-founding .neg-founding-kicker{display:none}
+  #home-screen > .neg-founding h2{order:0;margin:0}
+  #home-screen > .neg-founding .neg-live-clock{order:1}
+  #home-screen > .neg-founding .neg-founded-date{order:2;margin:0}
 }
