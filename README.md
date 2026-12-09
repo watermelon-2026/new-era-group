@@ -70,3 +70,5 @@ python3 -m http.server 8000
 - 按 [发布后台部署文档](https://github.com/watermelon-2026/new-era-group/blob/neg-member-publishing-preview/publishing/README.md) 部署、验证并填写 `index.html` 的 `neg-publishing-feed` 与 `neg-publishing-admin`。两个配置空白时，不显示未经验证的后台入口。
 
 初次上线采用 Cloudflare 控制台手动部署，未创建默认的广权限构建令牌。管理后台的预览地址已关闭；服务只使用本项目的 R2 与 D1。
+
+「线下活动」与「NEG 的羁绊」标题旁的成员发布入口分别传入 `?section=events` 与 `?section=bonds`，进入后固定对应栏目；直接打开发布台仍可管理两栏。

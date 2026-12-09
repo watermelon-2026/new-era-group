@@ -991,3 +991,11 @@ main:has(.content-page:not([hidden])){padding-top:80px}
 .neg-feed-status{font-size:.9rem;color:#456756}
 .neg-feed-more{margin-top:16px;border:0;border-radius:999px;padding:10px 18px;background:#eaf1eb;color:#234336;font:inherit;cursor:pointer}
 @media(max-width:540px){.neg-post-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Keep the member call to action next to its own heading. */
+.section-heading-row{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem clamp(.55rem,2vw,1rem)}
+.section-heading-row>h1{min-width:0}
+.section-heading-row .section-publish[hidden]{display:none}
+.section-publish{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;padding:.45rem .85rem;border-radius:.65rem;background:var(--accent);color:#fff;text-decoration:none;font-size:clamp(.82rem,1.15vw,.98rem);font-weight:750;line-height:1.15;white-space:nowrap}
+.section-publish:hover{background:#17472e;color:#fff}
+.section-publish span:first-child{font-size:1.1em;font-weight:700}

@@ -104,8 +104,14 @@ async function load(feed, offset = 0) {
 }
 function updateLanguage() {
   for(const link of document.querySelectorAll('[data-posts-admin]')) {
-    link.hidden=!admin;
-    if(admin){link.href=admin+'/admin/';link.textContent=t('admin');}
+    const key=link.dataset.postsAdmin;
+    link.hidden=!admin || !['events','bonds'].includes(key);
+    if(!link.hidden){
+      const target=new URL('/admin/',admin);
+      target.searchParams.set('section',key);
+      link.href=target.href;
+      link.querySelector('[data-publish-label]').textContent=t('admin');
+    }
   }
   sections.forEach(render);
 }
