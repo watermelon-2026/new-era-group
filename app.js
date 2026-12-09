@@ -33,8 +33,8 @@ const translations = {
     nav_about: '厂牌成员',
     nav_edu: '线下活动',
     nav_bonds: 'NEG 的羁绊',
-    bond_filter_title: "按组合看羁绊",
-    bond_filter_tip: "点一个标签，图上对应的连线会亮起来。",
+    bond_filter_title: "羁绊组合",
+
     bond_reset: "全部组合",
     bond_group_2: "两人羁绊",
     bond_group_3: "三人羁绊",
@@ -44,16 +44,27 @@ const translations = {
     bond_default_status: "全部 11 组",
     bond_motion_label: "暂停波浪",
     bond_pick_3: "李永超 · 李妍",
+    bond_chip_3: "超·妍",
     bond_pick_5: "李永超 · 张旭宁",
+    bond_chip_5: "超·宁",
     bond_pick_9: "李永超 · 刘一韬",
+    bond_chip_9: "超·韬",
     bond_pick_6: "李妍 · 张旭宁",
+    bond_chip_6: "妍·宁",
     bond_pick_10: "李妍 · 刘一韬",
+    bond_chip_10: "妍·韬",
     bond_pick_12: "张旭宁 · 刘一韬",
+    bond_chip_12: "宁·韬",
     bond_pick_7: "李永超 · 李妍 · 张旭宁",
+    bond_chip_7: "超·妍·宁",
     bond_pick_11: "李永超 · 李妍 · 刘一韬",
+    bond_chip_11: "超·妍·韬",
     bond_pick_13: "李永超 · 张旭宁 · 刘一韬",
+    bond_chip_13: "超·宁·韬",
     bond_pick_14: "李妍 · 张旭宁 · 刘一韬",
+    bond_chip_14: "妍·宁·韬",
     bond_pick_15: "四人齐聚",
+    bond_chip_15: "四人齐聚",
     nav_contact: '联系我们',
     menu_open: '打开导航',
     menu_close: '关闭导航',
@@ -126,7 +137,7 @@ const translations = {
     nav_edu: 'Offline Events',
     nav_bonds: 'NEG Bonds',
     bond_filter_title: "Explore the bonds",
-    bond_filter_tip: "Select a group to light up its connections.",
+
     bond_reset: "All combinations",
     bond_group_2: "Two-person bonds",
     bond_group_3: "Three-person bonds",
@@ -136,16 +147,27 @@ const translations = {
     bond_default_status: "All 11 combinations",
     bond_motion_label: "Pause waves",
     bond_pick_3: "Li Yongchao · Li Yan",
+    bond_chip_3: "Chao·Yan",
     bond_pick_5: "Li Yongchao · Zhang Xuning",
+    bond_chip_5: "Chao·Ning",
     bond_pick_9: "Li Yongchao · Liu Yitao",
+    bond_chip_9: "Chao·Tao",
     bond_pick_6: "Li Yan · Zhang Xuning",
+    bond_chip_6: "Yan·Ning",
     bond_pick_10: "Li Yan · Liu Yitao",
+    bond_chip_10: "Yan·Tao",
     bond_pick_12: "Zhang Xuning · Liu Yitao",
+    bond_chip_12: "Ning·Tao",
     bond_pick_7: "Li Yongchao · Li Yan · Zhang Xuning",
+    bond_chip_7: "Chao·Yan·Ning",
     bond_pick_11: "Li Yongchao · Li Yan · Liu Yitao",
+    bond_chip_11: "Chao·Yan·Tao",
     bond_pick_13: "Li Yongchao · Zhang Xuning · Liu Yitao",
+    bond_chip_13: "Chao·Ning·Tao",
     bond_pick_14: "Li Yan · Zhang Xuning · Liu Yitao",
+    bond_chip_14: "Yan·Ning·Tao",
     bond_pick_15: "All four",
+    bond_chip_15: "All four",
     nav_contact: 'Contact',
     menu_open: 'Open navigation',
     menu_close: 'Close navigation',
@@ -263,9 +285,18 @@ const reduceBondMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const wavePaths = bondRoutes.flatMap(route => [...route.querySelectorAll('path')]).map((path, i) => {
   const rest = path.getAttribute('d');
   const base = rest.match(/-?\d+(?:\.\d+)?/g).map(Number);
-  const dx = base[6] - base[0], dy = base[7] - base[1];
-  const length = Math.hypot(dx, dy) || 1;
-  return { path, rest, base, nx: -dy / length, ny: dx / length, phase: i * 1.37, amplitude: Math.min(19, length * .085), rate: .77 + (i % 5) * .066 };
+  const [x,y,a,b,c,d,endX,endY] = base;
+  const length = Math.hypot(endX - x, endY - y);
+  const samples = Array.from({length: 19}, (_, k) => {
+    const t = k / 18, q = 1-t;
+    const bx = q**3*x + 3*q*q*t*a + 3*q*t*t*c + t**3*endX;
+    const by = q**3*y + 3*q*q*t*b + 3*q*t*t*d + t**3*endY;
+    const dx = q*q*(a-x) + 2*q*t*(c-a) + t*t*(endX-c);
+    const dy = q*q*(b-y) + 2*q*t*(d-b) + t*t*(endY-d);
+    const tangent = Math.hypot(dx,dy) || 1, strength = Math.sin(Math.PI*t)**1.2;
+    return {bx,by,nx:-dy/tangent*strength,ny:dx/tangent*strength,offset:t*Math.PI*(length > 300 ? 3.4 : 2.5)};
+  });
+  return {path,rest,samples,phase:i*.52,amplitude:path.parentElement.hasAttribute('data-outer-ring') ? 3 : Math.min(17,length*.095),rate:1.76+(i%4)*.11};
 });
 let activeWavePaths = [];
 let wavePaused = false;
@@ -280,11 +311,19 @@ function waveTick(now) {
   if (previousWaveStamp === null || now - previousWaveStamp >= 29) {
     if (previousWaveStamp !== null) waveTime += Math.min(55, now - previousWaveStamp) / 1000;
     previousWaveStamp = now;
-    for (const {path, base, nx, ny, phase, amplitude, rate} of wavePaths) {
-      const a = Math.sin(waveTime * rate + phase) * amplitude;
-      const b = Math.sin(waveTime * rate + phase + 2.28) * amplitude;
-      const [x,y,cx,cy,dx,dy,endX,endY] = base;
-      path.setAttribute('d', 'M' + x + ' ' + y + ' C' + (cx+nx*a).toFixed(1) + ' ' + (cy+ny*a).toFixed(1) + ' ' + (dx+nx*b).toFixed(1) + ' ' + (dy+ny*b).toFixed(1) + ' ' + endX + ' ' + endY);
+    const round = n => Math.round(n*10)/10;
+    for (const {path,samples,phase,amplitude,rate} of wavePaths) {
+      const points = samples.map(({bx,by,nx,ny,offset}) => {
+        const wave = Math.sin(offset-waveTime*rate+phase)*amplitude;
+        return [bx+nx*wave,by+ny*wave];
+      });
+      let d = 'M'+round(points[0][0])+' '+round(points[0][1]);
+      for (let k=1;k<points.length-1;k++) {
+        const [x,y]=points[k], [u,v]=points[k+1];
+        d += ' Q'+round(x)+' '+round(y)+' '+round((x+u)/2)+' '+round((y+v)/2);
+      }
+      d += ' L'+round(points.at(-1)[0])+' '+round(points.at(-1)[1]);
+      path.setAttribute('d',d);
     }
     for (const [original, clone] of activeWavePaths) clone.setAttribute('d', original.getAttribute('d'));
   }
