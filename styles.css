@@ -1057,23 +1057,31 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
   #home-screen > .journey figure{width:min(99%,490px);justify-self:end;transform:translateX(13.5%)}
   #home-screen > .journey .journey-motion-toggle{display:none!important}
   #home-screen > .journey .journey-copy{
-    position:absolute;left:var(--neg-mobile-gutter,14px);top:66%;
-    transform:translateY(-50%);width:min(41%,245px);text-align:center;
+    position:absolute;left:max(10px,3vw);top:68%;
+    transform:translateY(-50%);width:min(45%,270px);text-align:center;
   }
-  #home-screen > .journey h2{font-size:clamp(15px,3.95vw,23px);line-height:1.25}
-  #home-screen > .journey p{margin-top:.55em;font-size:clamp(11.5px,3.15vw,16px);line-height:1.52}
+  #home-screen > .journey h2{font-size:clamp(18px,4.9vw,27px);line-height:1.22;text-align:center}
+  #home-screen > .journey p{margin-top:.55em;font-size:clamp(13px,3.65vw,18px);line-height:1.48}
+  #home-screen > .journey .journey-copy p > :is(span,strong){display:block;text-align:center;text-wrap:balance}
   #home-screen > .journey strong{margin-top:.25em}
   #home-screen > .neg-founding .neg-founding-inner{
     gap:12px;text-align:center;background:none;padding:6px 0 0;
   }
   #home-screen > .neg-founding .neg-founding-copy{display:contents}
   #home-screen > .neg-founding .neg-founding-kicker{display:none}
-  #home-screen > .neg-founding h2{order:0;margin:0}
+  #home-screen > .neg-founding h2{order:0;margin:0;font-size:clamp(27px,7.6vw,35px)}
   #home-screen > .neg-founding .neg-live-clock{order:1}
-  #home-screen > .neg-founding .neg-founded-date{order:2;margin:0}
+  #home-screen > .neg-founding .neg-founded-date{order:2;margin:0;font-size:clamp(13px,3.6vw,16px)}
 }
 
 .neg-events-recap-head{margin-bottom:18px}
 .neg-events-recap-head > h2{margin:0}
 .neg-events-recap-head .section-publish{margin-inline-start:auto}
 #page-edu [data-neg-feed="events"]:not(:empty) + .neg-events-recap{margin-top:clamp(25px,5vw,44px)}
+
+/* English phrases need more lines; keep their established mobile fit. */
+@media(max-width:760px){
+  html:lang(en) #home-screen > .journey .journey-copy{left:var(--neg-mobile-gutter,14px);top:66%;width:min(41%,245px)}
+  html:lang(en) #home-screen > .journey h2{font-size:clamp(15px,3.95vw,23px);line-height:1.25}
+  html:lang(en) #home-screen > .journey p{font-size:clamp(11.5px,3.15vw,16px);line-height:1.52}
+}
