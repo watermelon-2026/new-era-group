@@ -1,0 +1,10 @@
+{
+  "name": "neg-publishing-feed",
+  "main": "index.js",
+  "compatibility_date": "2026-12-09",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {"FEED_ONLY":"1","PUBLIC_ORIGIN":"https://watermelon-2026.github.io"},
+  "d1_databases": [{"binding":"DB","database_name":"neg-publishing-posts","database_id":"REPLACE_WITH_D1_ID"}],
+  "r2_buckets": [{"binding":"PHOTOS","bucket_name":"neg-publishing-photos"}]
+}

@@ -970,3 +970,24 @@ main:has(.content-page:not([hidden])){padding-top:80px}
 /* Keep comments at the existing right edge, with two matching player controls alongside. */
 #home-screen .carousel-video-tools{right:68px}
 @media(max-width:760px){#home-screen .carousel-video-tools{right:calc(var(--neg-mobile-gutter, 16px) + 34px)}}
+
+/* Member stories and events: keep the existing page and diagram intact. */
+.neg-feed{max-width:980px;margin-inline:auto;color:var(--ink)}
+.neg-feed[hidden],[data-posts-admin][hidden]{display:none}
+.neg-feed-bonds{margin-top:clamp(38px,9vw,96px)}
+.neg-feed h2{margin:0 0 18px;font-size:clamp(22px,4vw,36px);line-height:1.15;letter-spacing:-.035em}
+.neg-feed section+section{margin-top:44px}
+.neg-post-list{display:grid;gap:16px}
+.neg-post{background:#f5f8f4;border-radius:18px;padding:clamp(18px,4vw,32px);min-width:0}
+.neg-post h3{margin:0 0 10px;line-height:1.25;font-size:clamp(19px,2.7vw,27px);overflow-wrap:anywhere}
+.neg-post-meta{display:flex;gap:8px 16px;flex-wrap:wrap;color:#456756;font-size:.875rem}
+.neg-post-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;margin:12px 0 0}
+.neg-post-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.neg-post-gallery a{display:block;border-radius:10px;overflow:hidden;background:#e6ede8}
+.neg-post-gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.neg-post-gallery a:only-child img{aspect-ratio:16/9}
+.neg-post-gallery a:only-child{grid-column:1/-1}
+.footer-links{display:flex;gap:10px 18px;flex-wrap:wrap;justify-content:end}
+.neg-feed-status{font-size:.9rem;color:#456756}
+.neg-feed-more{margin-top:16px;border:0;border-radius:999px;padding:10px 18px;background:#eaf1eb;color:#234336;font:inherit;cursor:pointer}
+@media(max-width:540px){.neg-post-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}

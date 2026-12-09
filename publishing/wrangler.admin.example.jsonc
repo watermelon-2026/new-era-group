@@ -1,0 +1,18 @@
+{
+  "name": "neg-publishing-admin",
+  "main": "index.js",
+  "compatibility_date": "2026-12-09",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./admin-ui",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "vars": {
+    "ACCESS_ISSUER": "https://TEAM.cloudflareaccess.com",
+    "ACCESS_AUD": "REPLACE_WITH_ACCESS_APP_AUD"
+  },
+  "d1_databases": [{"binding":"DB","database_name":"neg-publishing-posts","database_id":"REPLACE_WITH_D1_ID"}],
+  "r2_buckets": [{"binding":"PHOTOS","bucket_name":"neg-publishing-photos"}]
+}
