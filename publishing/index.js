@@ -138,7 +138,7 @@ async function exportAll(env){
  return new Response(zipStream([{path:'posts.json',bytes:data.length,read:async()=>[data]},...files]),{headers:{...headers,'Content-Type':'application/zip','Content-Disposition':'attachment; filename="neg-posts-'+stamp.slice(0,10)+'.zip"'}});
 }
 const read=m=>m==='GET'||m==='HEAD';
-async function serve(req,env){
+async function serve(req,env,ctx){
  const u=new URL(req.url),path=u.pathname,method=req.method;
  if(path==='/api/posts'&&method==='GET'){
   const section=u.searchParams.get('section');must(sections.includes(section),400,'invalid_section');
@@ -151,7 +151,7 @@ async function serve(req,env){
  if(String(env.FEED_ONLY)==='1')throw new Fail(404,'not_found');
  const panel=path==='/admin'||path.startsWith('/admin/'),api=path.startsWith('/api/admin/');
  must(panel||api,404,'not_found');
- const member=await verifyMember(req,env);must(member,403,'forbidden');
+ const member=await verifyMember(req,env,ctx);must(member,403,'forbidden');
  if(panel){
   must(read(method)&&env.ASSETS,404,'not_found');
   if(path==='/admin')return Response.redirect(new URL('/admin/',u),302);
@@ -193,9 +193,9 @@ async function serve(req,env){
  }
  throw new Fail(404,'not_found');
 }
-export default {async fetch(req,env){
+export default {async fetch(req,env,ctx){
  const u=new URL(req.url),pub=u.pathname==='/api/posts'||u.pathname.startsWith('/media/');let out;
- try{out=await serve(req,env);}catch(e){out=e instanceof Fail?json({error:e.message},e.status):json({error:'server_error'},500);if(!(e instanceof Fail))console.error(e);}
+ try{out=await serve(req,env,ctx);}catch(e){out=e instanceof Fail?json({error:e.message},e.status):json({error:'server_error'},500);if(!(e instanceof Fail))console.error(e);}
  if(!pub)return out;
  const h=new Headers(out.headers);h.set('Vary','Origin');
  const allowed=env.PUBLIC_ORIGIN||'https://watermelon-2026.github.io';

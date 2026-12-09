@@ -10,8 +10,8 @@ const ASSETS = { fetch(req) {
  const asset = assetFiles[new URL(req.url).pathname];
  return asset ? new Response(req.method === 'HEAD' ? null : asset[1], {headers:{'Content-Type':asset[0]}}) : new Response('Not found',{status:404});
 }};
-export default {fetch(req, env) {
- return worker.fetch(req,{DB:env.DB,PHOTOS:env.PHOTOS,ACCESS_ISSUER:env.ACCESS_ISSUER,ACCESS_AUD:env.ACCESS_AUD,MEMBERS_JSON:env.MEMBERS_JSON,ASSETS});
+export default {fetch(req, env, ctx) {
+ return worker.fetch(req,{DB:env.DB,PHOTOS:env.PHOTOS,ACCESS_ISSUER:env.ACCESS_ISSUER,ACCESS_AUD:env.ACCESS_AUD,MEMBERS_JSON:env.MEMBERS_JSON,ASSETS},ctx);
 }};
 `;
 writeFileSync('dashboard-admin.entry.mjs',"import worker from './index.js';\n" + adapter);
