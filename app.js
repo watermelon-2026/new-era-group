@@ -70,8 +70,8 @@ const translations = {
     language_switch: 'Switch to English',
     home_title: '新时代集团',
     home_members: '认识我们的成员',
-    members_motion: '暂停旋转',
-    members_resume: '继续旋转',
+
+
     name_yongchao: '李永超',
     name_yitao: '刘一韬',
     name_xuning: '张旭宁',
@@ -172,8 +172,8 @@ const translations = {
     language_switch: '切换到中文',
     home_title: 'New Era Group',
     home_members: 'Meet the members',
-    members_motion: 'Pause rotation',
-    members_resume: 'Resume rotation',
+
+
     name_yongchao: 'Li Yongchao',
     name_yitao: 'Liu Yitao',
     name_xuning: 'Zhang Xuning',
@@ -470,15 +470,3 @@ window.addEventListener('hashchange', syncOriginalHeader);
 desktopCover.addEventListener?.('change', syncOriginalHeader);
 syncOriginalHeader();
 
-const orbit = document.querySelector('.member-orbit');
-const orbitToggle = document.querySelector('.member-motion-toggle');
-if (orbit && orbitToggle) {
-  const reduceOrbitMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const updateOrbitControl = () => { orbitToggle.hidden = reduceOrbitMotion.matches; };
-  orbitToggle.addEventListener('click', () => {
-    const paused = orbit.classList.toggle('is-paused');
-    orbitToggle.toggleAttribute('data-paused', paused);
-  });
-  reduceOrbitMotion.addEventListener?.('change', updateOrbitControl);
-  updateOrbitControl();
-}
