@@ -6,8 +6,8 @@ function httpsOrigin(value) {
 const host = httpsOrigin(config('feed'));
 const admin = httpsOrigin(config('admin'));
 const dictionary = {
-  zh:{admin:'成员发布',upcoming:'即将举行',past:'往期回顾',bonds:'最近动态',eventsEmpty:'暂无公开活动记录。',bondsEmpty:'暂无公开动态。',loading:'正在加载…',error:'动态暂时加载不了。',reload:'重试',more:'查看更多',photo:'查看原图'},
-  en:{admin:'Member publishing',upcoming:'Coming up',past:'Past events',bonds:'Recent posts',eventsEmpty:'No public events yet.',bondsEmpty:'No public posts yet.',loading:'Loading…',error:'Posts are temporarily unavailable.',reload:'Try again',more:'Show more',photo:'Open image'}
+  zh:{admin:'成员发布',upcoming:'即将举行',past:'往期回顾',bonds:'最近动态',eventsEmpty:'暂无公开活动记录。',bondsEmpty:'暂无公开动态。',loading:'正在加载…',error:'动态暂时加载不了。',reload:'重试',more:'查看更多',photo:'放大照片',close:'关闭照片',prev:'上一张',next:'下一张',gallery:'照片预览',eventDate:'活动日期：',published:'发布于：',photoError:'这张照片暂时加载不了。'},
+  en:{admin:'Member publishing',upcoming:'Coming up',past:'Past events',bonds:'Recent posts',eventsEmpty:'No public events yet.',bondsEmpty:'No public posts yet.',loading:'Loading…',error:'Posts are temporarily unavailable.',reload:'Try again',more:'Show more',photo:'Enlarge photo',close:'Close photo',prev:'Previous photo',next:'Next photo',gallery:'Photo viewer',eventDate:'Event date: ',published:'Published: ',photoError:'This photo could not be loaded.'}
 };
 const lang = () => document.documentElement.lang.startsWith('en') ? 'en' : 'zh';
 const t = key => dictionary[lang()][key];
@@ -21,33 +21,108 @@ function dateText(value, dateOnly = false) {
   if (typeof value !== 'string' || !value) return '';
   const d = new Date(dateOnly ? value+'T00:00:00+08:00' : value);
   if (!Number.isFinite(+d)) return '';
-  return new Intl.DateTimeFormat(lang() === 'en' ? 'en-GB' : 'zh-CN', {dateStyle:'medium',timeZone:'Asia/Shanghai'}).format(d);
+  return new Intl.DateTimeFormat(lang() === 'en' ? 'en-GB' : 'zh-CN', {dateStyle:'medium',...(dateOnly?{}:{timeStyle:'short',hourCycle:'h23'}),timeZone:'Asia/Shanghai'}).format(d);
 }
 function chinaToday() {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Shanghai'}).formatToParts(new Date()).map(p=>[p.type,p.value]));
   return parts.year+'-'+parts.month+'-'+parts.day;
 }
+let viewer;
+function openPhoto(photos,index,trigger) {
+  if(!viewer) {
+    const dialog=node('dialog','neg-photo-dialog');
+    const stage=node('figure','neg-photo-stage');
+    const image=node('img','neg-photo-full');
+    const caption=node('figcaption','neg-photo-caption');
+    const description=node('span','neg-photo-description');
+    const count=node('span','neg-photo-count');
+    caption.append(description,count);
+    const error=node('p','neg-photo-error'); error.hidden=true;
+    image.addEventListener('error',()=>{error.hidden=false;image.hidden=true;});
+    const controls=node('div','neg-photo-controls');
+    const make=(kind,caption)=>{const b=node('button','neg-photo-'+kind,caption);b.type='button';return b;};
+    const close=make('close','×'),prev=make('prev','‹'),next=make('next','›');
+    stage.append(image,error,caption);
+    controls.append(prev,next);
+    dialog.append(stage,controls,close);
+    dialog.addEventListener('close',()=>{
+      const origin=viewer.trigger;
+      viewer.trigger=null;
+      if(origin?.isConnected)origin.focus({preventScroll:true});
+    });
+    dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
+    dialog.addEventListener('keydown',event=>{
+      if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+        event.preventDefault();
+        move(event.key==='ArrowLeft'?-1:1);
+      }
+    });
+    let touch;
+    stage.addEventListener('touchstart',event=>{touch=event.touches.length===1?{x:event.touches[0].clientX,y:event.touches[0].clientY}:null;},{passive:true});
+    stage.addEventListener('touchend',event=>{
+      if(!touch||!event.changedTouches.length)return;
+      const point=event.changedTouches[0], dx=point.clientX-touch.x, dy=point.clientY-touch.y;
+      touch=null;
+      if(Math.abs(dx)>52&&Math.abs(dx)>Math.abs(dy)*1.45)move(dx>0?-1:1);
+    },{passive:true});
+    stage.addEventListener('touchcancel',()=>{touch=null;},{passive:true});
+    function move(dir) {
+      if(!viewer.photos||viewer.photos.length<2)return;
+      viewer.index=(viewer.index+dir+viewer.photos.length)%viewer.photos.length; viewer.draw();
+    }
+    close.addEventListener('click',()=>dialog.close());
+    prev.addEventListener('click',()=>move(-1));
+    next.addEventListener('click',()=>move(1));
+    document.body.append(dialog);
+    viewer={dialog,close,photos:[],index:0,trigger:null,draw(){
+      const item=viewer.photos[viewer.index];
+      const many=viewer.photos.length>1;
+      dialog.setAttribute('aria-label',t('gallery'));
+      close.setAttribute('aria-label',t('close'));prev.setAttribute('aria-label',t('prev'));next.setAttribute('aria-label',t('next'));
+      prev.hidden=next.hidden=!many;
+      caption.hidden=!item.alt&&!many;
+      description.textContent=item.alt;count.textContent=many?(viewer.index+1)+' / '+viewer.photos.length:'';
+      error.textContent=t('photoError');error.hidden=true;image.hidden=false;
+      image.alt=item.alt;image.src=item.url;
+    }};
+  }
+  const {dialog,close}=viewer;
+  viewer.photos=photos;viewer.index=index;viewer.trigger=trigger;viewer.draw();
+  if(!dialog.open)dialog.showModal();
+  close.focus({preventScroll:true});
+}
 function card(post) {
   const article = node('article','neg-post');
   article.append(node('h3','',post.title));
   const meta = node('div','neg-post-meta');
-  if (post.author?.name) meta.append(node('span','',post.author.name));
-  const when = post.eventDate || post.publishedAt;
-  const label = dateText(when, Boolean(post.eventDate));
-  if (label) { const time = node('time','',label); time.dateTime = when; meta.append(time); }
+  if (post.author?.name) meta.append(node('span','neg-post-author',post.author.name));
+  for(const [when,key,dateOnly] of [[post.eventDate,'eventDate',true],[post.publishedAt,'published',false]]) {
+    const text=dateText(when,dateOnly);
+    if(!text)continue;
+    const entry=node('span','neg-post-timestamp',t(key));
+    const time=node('time','',text);time.dateTime=when;entry.append(time);meta.append(entry);
+  }
   article.append(meta);
   if (post.body) article.append(node('p','neg-post-body',post.body));
   const gallery = node('div','neg-post-gallery');
+  const photos=[];
   for (const photo of Array.isArray(post.photos) ? post.photos.slice(0,9) : []) {
     if (!photo || typeof photo.url !== 'string') continue;
     let url;
     try { url = new URL(photo.url, host); } catch { continue; }
     if (url.origin !== host || !/^\/media\/[a-f0-9-]+$/.test(url.pathname) || url.search || url.hash) continue;
+    photos.push({url:url.href,alt:typeof photo.alt==='string'?photo.alt:''});
+  }
+  for(const [index,photo] of photos.entries()) {
     const a = node('a');
-    a.href = url.href; a.target = '_blank'; a.rel = 'noopener';
-    a.setAttribute('aria-label', photo.alt ? t('photo')+': '+photo.alt : t('photo'));
-    const img = node('img'); img.src = url.href; img.alt = typeof photo.alt === 'string' ? photo.alt : '';
-    img.loading = 'lazy'; img.decoding = 'async'; a.append(img); gallery.append(a);
+    a.href = photo.url; a.target = '_blank'; a.rel = 'noopener';
+    a.setAttribute('aria-label',photo.alt?t('photo')+': '+photo.alt:t('photo'));
+    const img = node('img'); img.src=photo.url;img.alt=photo.alt;
+    img.loading='lazy';img.decoding='async';a.append(img);gallery.append(a);
+    a.addEventListener('click',event=>{
+      if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||typeof globalThis.HTMLDialogElement?.prototype.showModal!=='function')return;
+      event.preventDefault();openPhoto(photos,index,a);
+    });
   }
   if (gallery.childElementCount) article.append(gallery);
   return article;
@@ -110,7 +185,8 @@ function updateLanguage() {
       const target=new URL('/admin/',admin);
       target.searchParams.set('section',key);
       link.href=target.href;
-      link.querySelector('[data-publish-label]').textContent=t('admin');
+      link.setAttribute('aria-label',t('admin'));
+      link.title=t('admin');
     }
   }
   sections.forEach(render);
