@@ -6,8 +6,8 @@ function httpsOrigin(value) {
 const host = httpsOrigin(config('feed'));
 const admin = httpsOrigin(config('admin'));
 const dictionary = {
-  zh:{admin:'成员发布',upcoming:'即将举行',past:'往期回顾',bonds:'最近动态',eventsEmpty:'暂无公开活动记录。',bondsEmpty:'暂无公开动态。',loading:'正在加载…',error:'动态暂时加载不了。',reload:'重试',more:'查看更多',photo:'放大照片',close:'关闭照片',prev:'上一张',next:'下一张',gallery:'照片预览',eventDate:'活动日期：',published:'发布于：',photoError:'这张照片暂时加载不了。'},
-  en:{admin:'Member publishing',upcoming:'Coming up',past:'Past events',bonds:'Recent posts',eventsEmpty:'No public events yet.',bondsEmpty:'No public posts yet.',loading:'Loading…',error:'Posts are temporarily unavailable.',reload:'Try again',more:'Show more',photo:'Enlarge photo',close:'Close photo',prev:'Previous photo',next:'Next photo',gallery:'Photo viewer',eventDate:'Event date: ',published:'Published: ',photoError:'This photo could not be loaded.'}
+  zh:{admin:'成员发布',upcoming:'即将举行',past:'往期回顾',bonds:'最近动态',eventsEmpty:'暂无公开活动记录。',pastEmpty:'暂无往期活动。',bondsEmpty:'暂无公开动态。',loading:'正在加载…',error:'动态暂时加载不了。',reload:'重试',more:'查看更多',photo:'放大照片',close:'关闭照片',prev:'上一张',next:'下一张',gallery:'照片预览',eventDate:'活动日期：',published:'发布于：',photoError:'这张照片暂时加载不了。'},
+  en:{admin:'Member publishing',upcoming:'Coming up',past:'Past events',bonds:'Recent posts',eventsEmpty:'No public events yet.',pastEmpty:'No past events yet.',bondsEmpty:'No public posts yet.',loading:'Loading…',error:'Posts are temporarily unavailable.',reload:'Try again',more:'Show more',photo:'Enlarge photo',close:'Close photo',prev:'Previous photo',next:'Next photo',gallery:'Photo viewer',eventDate:'Event date: ',published:'Published: ',photoError:'This photo could not be loaded.'}
 };
 const lang = () => document.documentElement.lang.startsWith('en') ? 'en' : 'zh';
 const t = key => dictionary[lang()][key];
@@ -128,15 +128,22 @@ function card(post) {
   return article;
 }
 const sections = [...document.querySelectorAll('[data-neg-feed]')].map(el=>({el,key:el.dataset.negFeed,page:el.closest('[data-page]'),phase:'idle',posts:[],limit:8}));
+const recapTitle = document.getElementById('events-recap-heading');
+const recapList = document.getElementById('events-recap-list');
 function render(feed) {
   if (!host || feed.phase === 'idle') return;
-  const pane = feed.el; pane.hidden=false; pane.replaceChildren();
+  const pane = feed.el;
+  const recap = feed.key === 'events' ? recapList : null;
+  const statusPane = recap || pane;
+  pane.hidden=false;
+  pane.replaceChildren();
+  recap?.replaceChildren();
   document.getElementById('events-fallback').hidden = true;
-  function status(key) { const p=node('p','neg-feed-status',t(key)); p.setAttribute('role','status'); pane.append(p); }
+  function status(key) { const p=node('p','neg-feed-status',t(key)); p.setAttribute('role','status'); statusPane.append(p); }
   if(feed.phase==='loading') { status('loading'); return; }
   if(feed.phase==='failed') {
     status('error'); const retry=node('button','neg-feed-more',t('reload')); retry.type='button';
-    retry.addEventListener('click',()=>void load(feed)); pane.append(retry); return;
+    retry.addEventListener('click',()=>void load(feed)); statusPane.append(retry); return;
   }
   if(!feed.posts.length) { status(feed.key==='events'?'eventsEmpty':'bondsEmpty'); return; }
   const today=chinaToday();
@@ -144,20 +151,27 @@ function render(feed) {
   const past=feed.posts.filter(p=>!p.eventDate || p.eventDate<today).sort((a,b)=>String(b.eventDate||b.publishedAt).localeCompare(String(a.eventDate||a.publishedAt)));
   const groups=feed.key==='events' ? [['upcoming',upcoming],['past',past]] : [['bonds',feed.posts]];
   for(const [key,posts] of groups) {
-    if(!posts.length)continue;
-    const group=node('section'); const list=node('div','neg-post-list');
-    group.append(node('h2','',t(key)),list);
+    const isRecap = key === 'past' && recap;
+    if(!posts.length) {
+      if (isRecap) status('pastEmpty');
+      continue;
+    }
+    const target = isRecap ? recap : pane;
+    const group = node(isRecap ? 'div' : 'section');
+    const list=node('div','neg-post-list');
+    if(!isRecap) group.append(node('h2','',t(key)));
+    group.append(list);
     for(const p of posts.slice(0,feed.limit)) list.append(card(p));
     if(posts.length>feed.limit) {
       const more=node('button','neg-feed-more',t('more')); more.type='button';
-      more.addEventListener('click',()=>{feed.limit+=8;render(feed);pane.querySelector('.neg-feed-more')?.focus({preventScroll:true});});
+      more.addEventListener('click',()=>{feed.limit+=8;render(feed);target.querySelector('.neg-feed-more')?.focus({preventScroll:true});});
       group.append(more);
     }
-    pane.append(group);
+    target.append(group);
   }
   if(Number.isInteger(feed.nextOffset)) {
     const older=node('button','neg-feed-more',t('more')); older.type='button';
-    older.addEventListener('click',()=>void load(feed,feed.nextOffset)); pane.append(older);
+    older.addEventListener('click',()=>void load(feed,feed.nextOffset)); statusPane.append(older);
   }
 }
 async function load(feed, offset = 0) {
@@ -178,6 +192,7 @@ async function load(feed, offset = 0) {
   render(feed);
 }
 function updateLanguage() {
+  if (recapTitle) recapTitle.textContent = t('past');
   for(const link of document.querySelectorAll('[data-posts-admin]')) {
     const key=link.dataset.postsAdmin;
     link.hidden=!admin || !['events','bonds'].includes(key);

@@ -1072,3 +1072,8 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
   #home-screen > .neg-founding .neg-live-clock{order:1}
   #home-screen > .neg-founding .neg-founded-date{order:2;margin:0}
 }
+
+.neg-events-recap-head{margin-bottom:18px}
+.neg-events-recap-head > h2{margin:0}
+.neg-events-recap-head .section-publish{margin-inline-start:auto}
+#page-edu [data-neg-feed="events"]:not(:empty) + .neg-events-recap{margin-top:clamp(25px,5vw,44px)}
