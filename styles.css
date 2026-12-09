@@ -996,8 +996,10 @@ main:has(.content-page:not([hidden])){padding-top:80px}
 .section-heading-row{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem clamp(.55rem,2vw,1rem)}
 .section-heading-row>h1{min-width:0}
 .section-heading-row .section-publish[hidden]{display:none}
-.section-publish{display:inline-grid;place-items:center;box-sizing:border-box;inline-size:clamp(50px,5vw,58px);block-size:clamp(50px,5vw,58px);flex:none;border-radius:50%;background:var(--accent);color:#fff;text-decoration:none}
-.section-publish:hover{background:#17472e;color:#fff}
+.section-publish{display:inline-flex;align-items:center;gap:.55rem;flex:none;color:#59615c;text-decoration:none;font-size:clamp(.875rem,1.15vw,1rem);font-weight:600;line-height:1.2;white-space:nowrap}
+.section-publish-icon{display:grid;place-items:center;box-sizing:border-box;inline-size:clamp(50px,5vw,58px);block-size:clamp(50px,5vw,58px);flex:none;border-radius:50%;background:var(--accent);color:white}
+.section-publish:hover .section-publish-icon{background:#17472e}
+.section-publish:hover .section-publish-label{color:#303933}
 .section-publish svg{display:block}
 /* Balance the two columns where the bonds headline and action would otherwise stack. */
 @media (min-width:721px) and (max-width:1160px) {
@@ -1036,3 +1038,15 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
   .neg-photo-prev{left:calc(50% - 54px)}.neg-photo-next{right:calc(50% - 54px)}
 }
 .neg-photo-controls{display:contents}
+
+@media(max-width:395px){
+  .section-publish{gap:.4rem}
+  .section-heading-row{column-gap:.45rem}
+}
+@media(max-width:365px){
+  .bonds-title{font-size:1.41rem}
+  .bonds-title-mark{font-size:1.44em}
+}
+@media(min-width:1161px){
+  .bonds-intro .section-heading-row{width:calc(100% + 30px)}
+}

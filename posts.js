@@ -185,7 +185,7 @@ function updateLanguage() {
       const target=new URL('/admin/',admin);
       target.searchParams.set('section',key);
       link.href=target.href;
-      link.setAttribute('aria-label',t('admin'));
+      link.querySelector('[data-publish-label]').textContent=t('admin');
       link.title=t('admin');
     }
   }
