@@ -41,7 +41,6 @@ const translations = {
 
     bond_graph_label: "四位成员、十一组羁绊的连线图",
 
-    bond_motion_label: "暂停波浪",
     bond_pick_3: "李永超 · 李妍",
     bond_chip_3: "超·妍",
     bond_pick_5: "李永超 · 张旭宁",
@@ -143,7 +142,6 @@ const translations = {
 
     bond_graph_label: "Connection map: four members and eleven combinations",
 
-    bond_motion_label: "Pause waves",
     bond_pick_3: "Li Yongchao · Li Yan",
     bond_chip_3: "Chao·Yan",
     bond_pick_5: "Li Yongchao · Zhang Xuning",
@@ -271,11 +269,8 @@ nav.addEventListener('click', event => {
 });
 window.addEventListener('hashchange', showPageFromHash);
 
-const bondMembers = ['yongchao', 'yan', 'xuning', 'yitao'];
 const bondStage = bondsPanel.querySelector('[data-bond-network]');
-const bondStatus = bondsPanel.querySelector('#neg-bond-status');
 const bondHighlight = bondsPanel.querySelector('#neg-bond-highlight');
-const bondMotion = bondsPanel.querySelector('.neg-bond-motion');
 const bondRoutes = [...bondsPanel.querySelectorAll('[data-route]')];
 const bondTags = [...bondsPanel.querySelectorAll('button[data-bond-filter]')];
 // Keep the endpoints and meeting points fixed while the middle of each thread undulates.
@@ -297,12 +292,11 @@ const wavePaths = bondRoutes.flatMap(route => [...route.querySelectorAll('path')
   return {path,rest,samples,phase:i*.52,amplitude:path.parentElement.hasAttribute('data-outer-ring') ? 3 : Math.min(7.5,length*.061),rate:1.76+(i%4)*.11};
 });
 let activeWavePaths = [];
-let wavePaused = false;
 let waveVisible = !('IntersectionObserver' in window);
 let waveFrame = 0, previousWaveStamp = null, waveTime = 0;
 function waveTick(now) {
   waveFrame = 0;
-  if (wavePaused || reduceBondMotion.matches || !waveVisible || document.hidden) {
+  if (reduceBondMotion.matches || !waveVisible || document.hidden) {
     previousWaveStamp = null;
     return;
   }
@@ -328,13 +322,11 @@ function waveTick(now) {
   waveFrame = requestAnimationFrame(waveTick);
 }
 function syncBondWave() {
-  bondMotion.hidden = reduceBondMotion.matches;
-  bondMotion.setAttribute('aria-pressed', String(wavePaused));
   if (reduceBondMotion.matches) {
     for (const {path, rest} of wavePaths) path.setAttribute('d', rest);
     for (const [original, clone] of activeWavePaths) clone.setAttribute('d', original.getAttribute('d'));
   }
-  if (wavePaused || reduceBondMotion.matches || !waveVisible || document.hidden) {
+  if (reduceBondMotion.matches || !waveVisible || document.hidden) {
     if (waveFrame) cancelAnimationFrame(waveFrame);
     waveFrame = 0;
     previousWaveStamp = null;
@@ -342,7 +334,6 @@ function syncBondWave() {
     waveFrame = requestAnimationFrame(waveTick);
   }
 }
-bondMotion.addEventListener('click', () => { wavePaused = !wavePaused; syncBondWave(); });
 reduceBondMotion.addEventListener?.('change', syncBondWave);
 document.addEventListener('visibilitychange', syncBondWave);
 if ('IntersectionObserver' in window) {
@@ -350,17 +341,9 @@ if ('IntersectionObserver' in window) {
 }
 syncBondWave();
 
-let bondSelection = 15;
-function updateBondsCaption() {
-  const names = bondMembers.filter((_, i) => bondSelection & (1 << i)).map(key => text('name_' + key));
-  const roster = names.join(language === 'en' ? ', ' : '、');
-  bondStatus.textContent = bondSelection === 15 ? roster : text('bond_group_' + names.length) + ' · ' + roster;
-}
-
 function selectBond(mask) {
   const route = bondRoutes.find(el => Number(el.dataset.route) === mask);
   if (!route) return;
-  bondSelection = mask;
   bondStage.dataset.filtered = 'true';
   bondStage.dataset.neg = String(mask === 15);
   bondTags.forEach(el => el.setAttribute('aria-pressed', String(Number(el.dataset.bondFilter) === mask)));
@@ -371,7 +354,6 @@ function selectBond(mask) {
     bondHighlight.append(copy);
     if (item.tagName.toLowerCase() === 'path') activeWavePaths.push([item, copy]);
   }
-  updateBondsCaption();
 }
 
 bondsPanel.addEventListener('click', event => {
@@ -394,7 +376,6 @@ function applyLanguage() {
   languageButton.setAttribute('aria-label', languageLabel);
   languageButton.title = languageLabel;
   setMenu(menu.getAttribute('aria-expanded') === 'true');
-  updateBondsCaption();
   carousel.updateLanguage();
 }
 

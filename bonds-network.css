@@ -4,7 +4,6 @@
 .neg-bond-svg{display:block;width:100%;max-width:100%;height:auto;pointer-events:none}
 .neg-bond-logo{position:absolute;transform:translate(-50%,-50%);left:50%;top:50%;width:clamp(34px,14%,70px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#fff;transition:box-shadow .25s}
 .neg-bond-logo img{width:100%;height:auto;display:block}
-.neg-bond-figure figcaption{min-height:1.6em;margin:10px 0 0;text-align:center;color:#40584a;font-size:.91rem}
 .neg-bond-filter-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 
 
@@ -22,11 +21,6 @@
 @media(max-width:720px){#page-bonds .neg-bond-figure{width:100%;max-width:360px}}
 @media(max-width:380px){.neg-bond-tag{padding-inline:9px;font-size:.82rem}}
 
-.neg-bond-caption{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:12px}
-.neg-bond-motion{min-height:30px;background:none;border:0;padding:2px 8px;border-radius:6px;color:#4a6758;font:inherit;font-size:.82rem;cursor:pointer}
-.neg-bond-motion[hidden]{display:none}
-.neg-bond-motion:hover,.neg-bond-motion[aria-pressed="true"]{color:#17452f;text-decoration:underline}
-.neg-bond-motion:focus-visible{outline:2px solid #2d7756;outline-offset:1px}
 
 .neg-bond-filter{min-width:0;grid-column:1/-1}
 
