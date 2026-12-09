@@ -1,5 +1,7 @@
 const $ = id => document.getElementById(id);
 const label = { events:'线下活动', bonds:'NEG 的羁绊', draft:'草稿', published:'已发布', withdrawn:'已撤回' };
+const sectionParam = new URLSearchParams(location.search).get('section');
+const fixedSection = sectionParam === 'events' || sectionParam === 'bonds' ? sectionParam : '';
 const MAX_PHOTOS = 8;
 const TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const fields = ['section','event-date','title','body'];
@@ -48,7 +50,7 @@ function dateText(date) {
   return Number.isNaN(parsed.valueOf()) ? '' : new Intl.DateTimeFormat('zh-CN',{ timeZone:'Asia/Shanghai',year:'numeric',month:'numeric',day:'numeric' }).format(parsed);
 }
 function list() {
-  const section = $('filter-section').value, filterStatus = $('filter-status').value;
+  const section = fixedSection || $('filter-section').value, filterStatus = $('filter-status').value;
   const filtered = posts.filter(p => (section === 'all' || p.section === section) && (filterStatus === 'all' || p.status === filterStatus));
   $('empty').hidden = filtered.length > 0;
   const items = filtered.map(p => {
@@ -88,6 +90,7 @@ function renderPhotos() {
 }
 function syncControls() {
   $('date-label').hidden = $('section').value !== 'events';
+  $('form-context').hidden = fixedSection === 'bonds';
   $('current-status').textContent = post ? label[post.status] || post.status : '未保存';
   $('withdraw').hidden = post?.status !== 'published';
   $('delete').hidden = !post;
@@ -103,7 +106,7 @@ function setPost(p, focus = false) {
   for (const photo of photos) if (photo.local) URL.revokeObjectURL(photo.local);
   post = p;
   photos = p?.photos?.map(({id,alt}) => ({id,alt})) || [];
-  $('section').value = p?.section || ($('filter-section').value !== 'all' ? $('filter-section').value : 'events');
+  $('section').value = fixedSection || p?.section || ($('filter-section').value !== 'all' ? $('filter-section').value : 'events');
   $('event-date').value = p?.eventDate?.slice(0,10) || '';
   $('title').value = p?.title || '';
   $('body').value = p?.body || '';
@@ -235,6 +238,15 @@ async function boot() {
     for(let cursor=collection.nextOffset;Number.isInteger(cursor);){const next=await api('/api/admin/posts?offset='+cursor);posts.push(...next.posts);cursor=next.nextOffset;}
     $('who').textContent=member.name;
     $('export').hidden=member.role!=='admin';
+    if (fixedSection) {
+      const workspace=$('workspace'), editor=$('editor');
+      workspace.dataset.section=fixedSection;
+      workspace.prepend(editor);
+      $('studio-title').textContent=label[fixedSection]+' · 成员发布';
+      $('studio-caption').textContent='此入口只在「'+label[fixedSection]+'」发布。草稿只有你和管理员可见。';
+      $('brand-home').href+=fixedSection==='events'?'#edu':'#bonds';
+      for(const id of ['section-label','filter-section-label','filter-section']) $(id).hidden=true;
+    }
     setPost(null);
     $('workspace').hidden=false;
     void checkUsage();

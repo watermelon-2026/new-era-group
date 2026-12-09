@@ -11,17 +11,17 @@
 </head>
 <body>
 <header class="top"><div class="shell top-inner">
-<a class="brand" href="https://watermelon-2026.github.io/new-era-group/" aria-label="返回新时代集团官网"><span class="monogram" aria-hidden="true">NEG</span><span>新时代集团<small>成员发布台</small></span></a>
+<a id="brand-home" class="brand" href="https://watermelon-2026.github.io/new-era-group/" aria-label="返回新时代集团官网"><span class="monogram" aria-hidden="true">NEG</span><span>新时代集团<small>成员发布台</small></span></a>
 <div class="account"><span id="who"></span><a href="/cdn-cgi/access/logout">退出</a></div>
 </div></header>
 <main class="shell">
-<section class="intro"><span class="kicker">NEG STUDIO / 成员空间</span><h1>把故事留下。</h1><p>写下线下活动和属于 NEG 的羁绊。草稿只有你和管理员可见。</p></section>
+<section class="intro"><span class="kicker">NEG STUDIO / 成员空间</span><h1 id="studio-title">把故事留下。</h1><p id="studio-caption">写下线下活动和属于 NEG 的羁绊。草稿只有你和管理员可见。</p></section>
 <p id="loadStatus" class="message" role="status">正在读取成员资料和帖子…</p>
 <div id="workspace" class="workspace" hidden>
 <section class="library" aria-labelledby="library-title">
   <p id="storage-warning" class="message" role="status" hidden></p>
   <div class="heading"><h2 id="library-title">帖子</h2><button id="new-post" type="button" class="primary">＋ 新建</button></div>
-  <div class="filters"><label for="filter-section">栏目</label><select id="filter-section"><option value="all">全部栏目</option><option value="events">线下活动</option><option value="bonds">NEG 的羁绊</option></select><label for="filter-status">状态</label><select id="filter-status"><option value="all">全部状态</option><option value="draft">草稿</option><option value="published">已发布</option><option value="withdrawn">已撤回</option></select></div>
+  <div class="filters"><label for="filter-section" id="filter-section-label">栏目</label><select id="filter-section"><option value="all">全部栏目</option><option value="events">线下活动</option><option value="bonds">NEG 的羁绊</option></select><label for="filter-status">状态</label><select id="filter-status"><option value="all">全部状态</option><option value="draft">草稿</option><option value="published">已发布</option><option value="withdrawn">已撤回</option></select></div>
   <ul id="post-list" class="posts"></ul>
   <p id="empty" class="empty">这里还没有帖子。</p>
   <div id="export" class="export" hidden><h3>迁移与备份</h3><p>导出两栏的帖子 JSON 和照片，含草稿与图文对应关系。</p><button id="export-link" type="button">导出全部（ZIP）</button><p id="export-status" class="message" role="status"></p></div>
@@ -29,7 +29,7 @@
 <section class="editor" id="editor" aria-labelledby="editor-title">
   <div class="heading"><h2 id="editor-title">新帖子</h2><span class="status-chip" id="current-status">未保存</span></div>
   <form id="post-form" novalidate>
-    <div class="form-row"><label>栏目<select id="section" required><option value="events">线下活动</option><option value="bonds">NEG 的羁绊</option></select></label><label id="date-label">活动日期 <small>可选</small><input type="date" id="event-date"></label></div>
+    <div class="form-row" id="form-context"><label id="section-label">栏目<select id="section" required><option value="events">线下活动</option><option value="bonds">NEG 的羁绊</option></select></label><label id="date-label">活动日期 <small>可选</small><input type="date" id="event-date"></label></div>
     <label>标题<input type="text" id="title" maxlength="120" required placeholder="给这条动态起个名字"></label>
     <label>正文<textarea id="body" maxlength="5000" rows="8" required placeholder="写下发生了什么，或者你想留住的片段。"></textarea></label>
     <fieldset id="photo-field"><legend>照片</legend>
