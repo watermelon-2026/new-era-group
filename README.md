@@ -61,3 +61,12 @@ python3 -m http.server 8000
 - 封面和厂牌标志使用项目提供的素材。李永超的照片由本人提供。
 - 刘一韬、张旭宁和李妍的照片来自厦门大学海洋环境生态学研究组的在读研究生名单。[厦门大学 CEG 在读研究生](https://ceg.xmu.edu.cn/Graduate/Graduate.htm)
 - 本地字体基于得意黑、站酷快乐体和 Noto Sans SC。对应的 SIL Open Font License 1.1 文本随字体保存在 [assets/fonts/](assets/fonts/)。
+
+
+### 成员图文发布台
+- 只有受邀邮箱可以登录。成员管理自己的图文；管理员管理所有帖子和导出。在两个 Cloudflare 服务中分别提供公开读取和受保护的管理入口。所有写入均在服务端验证身份。成员邮箱只在 Cloudflare 私有配置保存，不提交到 GitHub。
+- 新的 D1 存正文、作者、日期、草稿和图片映射；私有 R2 桶存图片。未发布内容与图片不公开。现有个人主页和新时代官网弹幕留在原有 Worker 与 D1 数据库，保持现有频道。
+- 发布流程：保存草稿、预览、发布、编辑、撤回，支持移除单张照片和确认后删除。管理员导出 ZIP 包含 JSON 元数据和对应的图片文件。
+- 按 [发布后台部署文档](https://github.com/watermelon-2026/new-era-group/blob/neg-member-publishing-preview/publishing/README.md) 部署、验证并填写 `index.html` 的 `neg-publishing-feed` 与 `neg-publishing-admin`。两个配置空白时，不显示未经验证的后台入口。
+
+初次上线采用 Cloudflare 控制台手动部署，未创建默认的广权限构建令牌。管理后台的预览地址已关闭；服务只使用本项目的 R2 与 D1。
