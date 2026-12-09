@@ -33,7 +33,7 @@ const translations = {
     nav_about: '厂牌成员',
     nav_edu: '线下活动',
     nav_bonds: 'NEG 的羁绊',
-    bond_filter_title: "羁绊组合",
+    bond_filter_title: "选择羁绊",
 
     bond_group_2: "两人羁绊",
     bond_group_3: "三人羁绊",
@@ -62,8 +62,8 @@ const translations = {
     bond_chip_13: "超·宁·韬",
     bond_pick_14: "李妍 · 张旭宁 · 刘一韬",
     bond_chip_14: "妍·宁·韬",
-    bond_pick_15: "四人齐聚",
-    bond_chip_15: "四人齐聚",
+    bond_pick_15: "四人组合",
+    bond_chip_15: "NEG",
     nav_contact: '联系我们',
     menu_open: '打开导航',
     menu_close: '关闭导航',
@@ -165,7 +165,7 @@ const translations = {
     bond_pick_14: "Li Yan · Zhang Xuning · Liu Yitao",
     bond_chip_14: "Yan·Ning·Tao",
     bond_pick_15: "All four",
-    bond_chip_15: "All four",
+    bond_chip_15: "NEG",
     nav_contact: 'Contact',
     menu_open: 'Open navigation',
     menu_close: 'Close navigation',
@@ -353,8 +353,8 @@ syncBondWave();
 let bondSelection = 15;
 function updateBondsCaption() {
   const names = bondMembers.filter((_, i) => bondSelection & (1 << i)).map(key => text('name_' + key));
-  const sizeLabel = text(bondSelection === 15 ? 'bond_pick_15' : 'bond_group_' + names.length);
-  bondStatus.textContent = sizeLabel + ' · ' + names.join(language === 'en' ? ', ' : '、');
+  const roster = names.join(language === 'en' ? ', ' : '、');
+  bondStatus.textContent = bondSelection === 15 ? roster : text('bond_group_' + names.length) + ' · ' + roster;
 }
 
 function selectBond(mask) {
