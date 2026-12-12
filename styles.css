@@ -668,13 +668,14 @@ main:has(.content-page:not([hidden])){padding-top:80px}
 }
 .neg-founding h2 { margin:0; font-size: clamp(22px, 2.4vw, 35px); line-height: 1.2; letter-spacing: -.035em; }
 .neg-founded-date { margin:0; color: var(--soft-ink); font-size: clamp(12px, 1.1vw, 15px); }
-.neg-calendar-age { margin: 0; color: #245d43; font-size: clamp(16px, 1.6vw, 22px); font-weight: 650; font-variant-numeric: tabular-nums; }
 .neg-live-clock {
   display: grid;
   grid-template-columns: 1.18fr repeat(3, minmax(0, 1fr));
   gap: clamp(5px, 1vw, 14px);
   font-variant-numeric: tabular-nums;
 }
+.neg-calendar-age { grid-template-columns: 1.18fr repeat(2, minmax(0, 1fr)); }
+.neg-calendar-age[hidden] { display: none; }
 .neg-live-clock > div {
   display: grid;
   justify-items: center;

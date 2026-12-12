@@ -434,11 +434,15 @@ function negCalendarAge(startTime, now) {
 }
 
 const negFounding = document.querySelector('#neg-founding-time');
-const negClock = document.querySelector('.neg-live-clock');
+const negClock = document.querySelector('.neg-elapsed-clock');
 if (negFounding && negClock) {
   const startTime = Date.parse(negFounding.dateTime);
   const cells = Array.from(negClock.querySelectorAll('.neg-clock-number'));
   const calendarAge = document.querySelector('.neg-calendar-age');
+  const calendarNumbers = calendarAge?.querySelectorAll('.neg-clock-number');
+  const calendarUnits = calendarAge?.querySelectorAll('[data-neg-calendar-unit]');
+  const zhCalendarUnits = ['年', '个月', '天'];
+  const enCalendarUnits = ['year', 'month', 'day'];
   let nextTick;
   function updateNegClock() {
     clearTimeout(nextTick);
@@ -449,13 +453,15 @@ if (negFounding && negClock) {
       const value = i === 0 ? String(values[i]) : String(values[i]).padStart(2, '0');
       if (el.textContent !== value) el.textContent = value;
     });
-    if (calendarAge) {
-      const [years, months, days] = negCalendarAge(startTime, now);
-      const enUnit = (value, unit) => value + ' ' + unit + (value === 1 ? '' : 's');
-      const age = language === 'en'
-        ? [enUnit(years, 'year'), enUnit(months, 'month'), enUnit(days, 'day')].join(', ')
-        : years + ' 年 ' + months + ' 个月 ' + days + ' 天';
-      if (calendarAge.textContent !== age) calendarAge.textContent = age;
+    if (calendarNumbers?.length === 3 && calendarUnits?.length === 3) {
+      negCalendarAge(startTime, now).forEach((value, i) => {
+        const number = String(value);
+        const unit = language === 'en'
+          ? enCalendarUnits[i] + (value === 1 ? '' : 's')
+          : zhCalendarUnits[i];
+        if (calendarNumbers[i].textContent !== number) calendarNumbers[i].textContent = number;
+        if (calendarUnits[i].textContent !== unit) calendarUnits[i].textContent = unit;
+      });
       calendarAge.hidden = false;
     }
     if (!document.hidden) nextTick = setTimeout(updateNegClock, 1000 - now % 1000);
