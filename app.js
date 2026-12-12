@@ -414,11 +414,31 @@ if (journeyToggle && typeof journeySvg?.pauseAnimations === 'function') {
   syncJourneyMotion();
 }
 
+// Shift to Beijing wall time before doing calendar arithmetic in UTC.
+function negCalendarAge(startTime, now) {
+  const dayMs = 86400000;
+  const beijingOffset = 8 * 3600000;
+  const start = new Date(startTime + beijingOffset);
+  const end = new Date(Math.max(now, startTime) + beijingOffset);
+  const startYear = start.getUTCFullYear();
+  const startMonth = start.getUTCMonth();
+  const anniversary = months => {
+    const month = startMonth + months;
+    const lastDay = new Date(Date.UTC(startYear, month + 1, 0)).getUTCDate();
+    return Date.UTC(startYear, month, Math.min(start.getUTCDate(), lastDay),
+      start.getUTCHours(), start.getUTCMinutes(), start.getUTCSeconds());
+  };
+  let months = (end.getUTCFullYear() - startYear) * 12 + end.getUTCMonth() - startMonth;
+  if (anniversary(months) > end.getTime()) months--;
+  return [Math.floor(months / 12), months % 12, Math.floor((end - anniversary(months)) / dayMs)];
+}
+
 const negFounding = document.querySelector('#neg-founding-time');
 const negClock = document.querySelector('.neg-live-clock');
 if (negFounding && negClock) {
   const startTime = Date.parse(negFounding.dateTime);
   const cells = Array.from(negClock.querySelectorAll('.neg-clock-number'));
+  const calendarAge = document.querySelector('.neg-calendar-age');
   let nextTick;
   function updateNegClock() {
     clearTimeout(nextTick);
@@ -429,10 +449,20 @@ if (negFounding && negClock) {
       const value = i === 0 ? String(values[i]) : String(values[i]).padStart(2, '0');
       if (el.textContent !== value) el.textContent = value;
     });
+    if (calendarAge) {
+      const [years, months, days] = negCalendarAge(startTime, now);
+      const enUnit = (value, unit) => value + ' ' + unit + (value === 1 ? '' : 's');
+      const age = language === 'en'
+        ? [enUnit(years, 'year'), enUnit(months, 'month'), enUnit(days, 'day')].join(', ')
+        : years + ' 年 ' + months + ' 个月 ' + days + ' 天';
+      if (calendarAge.textContent !== age) calendarAge.textContent = age;
+      calendarAge.hidden = false;
+    }
     if (!document.hidden) nextTick = setTimeout(updateNegClock, 1000 - now % 1000);
   }
   if (Number.isFinite(startTime) && cells.length === 4) {
     document.addEventListener('visibilitychange', updateNegClock);
+    languageButton.addEventListener('click', updateNegClock);
     updateNegClock();
   }
 }
