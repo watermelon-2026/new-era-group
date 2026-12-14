@@ -1091,3 +1091,7 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
 #home-screen .carousel-slide.slide-forest { background-image: url("assets/cover/neg-home-forest-20261214.webp"); background-size: contain; background-color: #181a15; }
 #home-screen .carousel-slide.slide-sea-day { background-image: url("assets/cover/neg-home-sea-day-20261214.webp"); background-size: contain; background-color: #182229; }
 #home-screen .carousel-slide.slide-sea-night { background-image: url("assets/cover/neg-home-sea-night-20261214.webp"); background-size: contain; background-color: #171416; }
+
+#contact-info .neg-contact-member { display:flex; flex-wrap:wrap; align-items:baseline; gap:.15rem 1rem; margin:.6rem 0; }
+#contact-info .neg-contact-member strong { min-inline-size:8rem; }
+#contact-info .neg-contact-member a { min-inline-size:0; overflow-wrap:anywhere; }
