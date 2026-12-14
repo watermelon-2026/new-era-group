@@ -1084,3 +1084,6 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
   }
   html:lang(zh) #home-screen > .journey .journey-copy > p > :is(span,strong){text-align:left;white-space:nowrap;text-wrap:nowrap;letter-spacing:-.012em;transform:scaleX(.88);transform-origin:left center}
 }
+
+/* Preserve both edges of the group photo on taller desktop screens. */
+#home-screen .carousel-slide.slide-leaf { background-size: contain; background-color: #171310; }
