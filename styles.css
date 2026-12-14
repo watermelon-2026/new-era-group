@@ -583,7 +583,7 @@ main:has(.content-page:not([hidden])){padding-top:80px}
 #home-screen .slide-amber{background-image:url("assets/cover/banner2.webp")}
 #home-screen .slide-lilac{background-image:url("assets/cover/banner3.webp")}
 #home-screen .slide-rose{background-image:url("assets/cover/banner4.webp")}
-#home-screen .slide-teal{background-image:url("assets/cover/banner5.webp")}
+#home-screen .slide-teal{background-image:url("assets/cover/neg-home-street-20261214.webp");background-color:#181715}
 #home-screen .carousel-toolbar{position:absolute;inset:auto 0 0;min-height:0;height:70px;z-index:4;padding:0 24px;color:#fff;pointer-events:none}
 #home-screen .carousel-toolbar :is(button,input,form,label){pointer-events:auto}
 #home-screen .carousel-dots{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);gap:12px}
@@ -1095,3 +1095,5 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
 #contact-info .neg-contact-member { display:flex; flex-wrap:wrap; align-items:baseline; gap:.15rem 1rem; margin:.6rem 0; }
 #contact-info .neg-contact-member strong { min-inline-size:8rem; }
 #contact-info .neg-contact-member a { min-inline-size:0; overflow-wrap:anywhere; }
+
+#home-screen .carousel-slide.slide-teal { background-size: contain; }
