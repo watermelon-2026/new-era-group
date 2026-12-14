@@ -132,6 +132,21 @@ function card(post) {
   return article;
 }
 const sections = [...document.querySelectorAll('[data-neg-feed]')].map(el=>({el,key:el.dataset.negFeed,page:el.closest('[data-page]'),phase:'idle',posts:[],limit:8}));
+const bondFeed = sections.find(f=>f.key==='bonds');
+const bondsPanel = document.getElementById('page-bonds');
+const bondMaskSet = new Set(Array.from(bondsPanel?.querySelectorAll('button[data-bond-filter]')||[], el=>Number(el.dataset.bondFilter)));
+function filterBonds(mask) {
+  if(!bondFeed || (mask!==null && !bondMaskSet.has(mask)) || (bondFeed.mask??null)===mask) return;
+  bondFeed.mask=mask;
+  bondFeed.posts=[];
+  bondFeed.limit=8;
+  bondFeed.nextOffset=null;
+  void load(bondFeed,0,true);
+}
+if(host && bondFeed && bondsPanel) bondsPanel.addEventListener('click',event=>{
+  const option=event.target.closest('button[data-bond-filter]');
+  if(option) filterBonds(Number(option.dataset.bondFilter));
+});
 const recapTitle = document.getElementById('events-recap-heading');
 const recapList = document.getElementById('events-recap-list');
 function render(feed) {
@@ -144,12 +159,27 @@ function render(feed) {
   recap?.replaceChildren();
   document.getElementById('events-fallback').hidden = true;
   function status(key) { const p=node('p','neg-feed-status',t(key)); p.setAttribute('role','status'); statusPane.append(p); }
+  if(feed.key==='bonds' && Number.isInteger(feed.mask)) {
+    const label=bondsPanel.querySelector('[data-bond-filter="'+feed.mask+'"]')?.textContent.trim();
+    const controls=node('div','neg-feed-filter-controls');
+    if(label) controls.append(node('span','neg-post-bond-tag',label));
+    const all=node('button','neg-feed-more',lang()==='zh'?'全部动态':'All posts');
+    all.type='button';
+    all.addEventListener('click',()=>filterBonds(null));
+    controls.append(all);pane.append(controls);
+  }
   if(feed.phase==='loading') { status('loading'); return; }
   if(feed.phase==='failed') {
     status('error'); const retry=node('button','neg-feed-more',t('reload')); retry.type='button';
     retry.addEventListener('click',()=>void load(feed)); statusPane.append(retry); return;
   }
-  if(!feed.posts.length) { status(feed.key==='events'?'eventsEmpty':'bondsEmpty'); return; }
+  if(!feed.posts.length) {
+    if(feed.key==='bonds' && Number.isInteger(feed.mask)) {
+      const empty=node('p','neg-feed-status',lang()==='zh'?'这组羁绊还没有发布的帖子。':'No published posts for this group yet.');
+      empty.setAttribute('role','status');pane.append(empty);
+    } else status(feed.key==='events'?'eventsEmpty':'bondsEmpty');
+    return;
+  }
   const today=chinaToday();
   const upcoming=feed.posts.filter(p=>p.eventDate && p.eventDate>=today).sort((a,b)=>a.eventDate.localeCompare(b.eventDate));
   const past=feed.posts.filter(p=>!p.eventDate || p.eventDate<today).sort((a,b)=>String(b.eventDate||b.publishedAt).localeCompare(String(a.eventDate||a.publishedAt)));
@@ -178,21 +208,26 @@ function render(feed) {
     older.addEventListener('click',()=>void load(feed,feed.nextOffset)); statusPane.append(older);
   }
 }
-async function load(feed, offset = 0) {
-  if(!host || feed.phase==='loading') return;
+async function load(feed, offset = 0, replace = false) {
+  if(!host || (feed.phase==='loading' && !replace)) return;
+  const request = feed.request = (feed.request||0)+1;
+  const mask=Number.isInteger(feed.mask)?feed.mask:null;
   feed.phase='loading'; render(feed);
   try {
-    const res=await fetch(host+'/api/posts?section='+feed.key+'&offset='+offset,{credentials:'omit',signal:AbortSignal.timeout(8000)});
+    const query=new URLSearchParams({section:feed.key,offset:String(offset)});
+    if(mask!==null) query.set('bond',String(mask));
+    const res=await fetch(host+'/api/posts?'+query,{credentials:'omit',signal:AbortSignal.timeout(8000)});
     if(!res.ok) throw Error('Unavailable');
     const data=await res.json();
+    if(feed.request!==request) return;
     if(!Array.isArray(data.posts)) throw Error('Unavailable');
-    const page=data.posts.filter(p=>p && p.section===feed.key && p.status==='published' && typeof p.title==='string' && typeof p.body==='string');
+    const page=data.posts.filter(p=>p && p.section===feed.key && p.status==='published' && (mask===null||p.bondMask===mask) && typeof p.title==='string' && typeof p.body==='string');
     feed.posts=offset ? [...feed.posts,...page.filter(p=>!feed.posts.some(q=>q.id===p.id))] : page;
     feed.nextOffset=Number.isInteger(data.nextOffset) && data.nextOffset>offset ? data.nextOffset : null;
     if(offset) feed.limit=feed.posts.length;
     feed.phase='ready';
     feed.loadedAt=Date.now();
-  } catch { feed.phase='failed'; }
+  } catch { if(feed.request!==request) return; feed.phase='failed'; }
   render(feed);
 }
 function updateLanguage() {

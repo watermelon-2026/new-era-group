@@ -1123,3 +1123,7 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
 }
 
 .neg-post-meta .neg-post-bond-tag { display: inline-flex; align-items: center; padding: .14em .55em; border: 1px solid currentColor; border-radius: 99px; color: #276444; line-height: 1.25; }
+
+.neg-feed-filter-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem; margin-block:0 1rem; }
+.neg-feed-filter-controls .neg-feed-more { margin:0; }
+.neg-feed-filter-controls .neg-post-bond-tag { border:1px solid currentColor; border-radius:99px; color:#276444; padding:.2em .65em; }
