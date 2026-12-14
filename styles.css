@@ -320,9 +320,9 @@ img { display: block; max-width: 100%; }
   max-width: 90%;
   overflow: hidden;
   padding: 4px 11px;
-  border-radius: 20px;
-  background: #153f2de8;
+  background: transparent;
   color: #fff;
+  text-shadow: 0 1px 2px #000, 0 0 3px #000b;
   font-size: clamp(.84rem, 1.5vw, 1rem);
   font-weight: 620;
   white-space: nowrap;
