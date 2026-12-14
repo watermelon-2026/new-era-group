@@ -1087,3 +1087,7 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
 
 /* Preserve both edges of the group photo on taller desktop screens. */
 #home-screen .carousel-slide.slide-leaf { background-size: contain; background-color: #171310; }
+
+#home-screen .carousel-slide.slide-forest { background-image: url("assets/cover/neg-home-forest-20261214.webp"); background-size: contain; background-color: #181a15; }
+#home-screen .carousel-slide.slide-sea-day { background-image: url("assets/cover/neg-home-sea-day-20261214.webp"); background-size: contain; background-color: #182229; }
+#home-screen .carousel-slide.slide-sea-night { background-image: url("assets/cover/neg-home-sea-night-20261214.webp"); background-size: contain; background-color: #171416; }
