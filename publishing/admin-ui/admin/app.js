@@ -34,7 +34,11 @@ async function api(url, opts = {}) {
     if (response.status === 413) throw new Error('照片太大，请缩小后再试。');
     if (response.status === 409) throw new Error('内容已变更或照片不属于这条帖子，请刷新后再试。');
     if (response.status === 404) throw new Error('没有找到这条内容，可能已经被删除。');
-    if (response.status === 400 || response.status === 422) throw new Error('有字段不符合要求，请检查标题、正文和照片。');
+    if (response.status === 400 || response.status === 422) {
+      const error = await response.json().catch(() => ({}));
+      if (error?.error === 'bond_required') throw new Error('请先选择一个羁绊组合再发布。');
+      throw new Error('有字段不符合要求，请检查标题、正文和照片。');
+    }
     throw new Error('暂时无法完成操作，请稍后重试。');
   }
   if (response.status === 204) return null;
@@ -156,6 +160,7 @@ async function optimized(file) {
 }
 function validate(input) {
   if (!input.title) { status('请先写标题。',true); $('title').focus(); return false; }
+  if (input.status === 'published' && input.section === 'bonds' && !bondLabels[input.bondMask]) { status('请先选择一个羁绊组合再发布。',true); $('bond-mask').focus(); return false; }
   if (input.status === 'published' && !input.body && photos.length === 0) { status('正文和照片至少有一项，才能发布。',true); $('body').focus(); return false; }
   return true;
 }

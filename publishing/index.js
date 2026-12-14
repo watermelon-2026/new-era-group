@@ -59,6 +59,7 @@ async function ownsPost(env,id,member){
 async function savePost(req,env,member,id,origin){
  const data=await parseJson(req),post=clean(data),prev=id?await ownsPost(env,id,member):null,stamp=now();id=id||crypto.randomUUID();
  const bondMask=post.section==='bonds'?(Object.hasOwn(data,'bondMask')?post.bondMask:prev?.bond_mask??null):null;
+ must(post.status!=='published'||post.section!=='bonds'||bondMasks.has(bondMask),400,'bond_required');
  const when=post.status==='published'?(prev?.status==='published'?prev.published_at:stamp):(prev?.published_at||null);
  for(const p of post.photos){
   const x=await st(env,'SELECT p.owner_id,p.pending_delete,l.post_id FROM photos p LEFT JOIN post_photos l ON l.photo_id=p.id WHERE p.id=?',p.id).first();

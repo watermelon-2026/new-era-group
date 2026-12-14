@@ -28,7 +28,13 @@ assert.equal((await req('/api/admin/posts/'+id,'PUT',{...oldTab,status:'publishe
 assert.equal((await req('/api/posts?section=bonds'))[1].posts.find(p=>p.id===id).bondMask,13);
 assert.equal((await req('/api/admin/export-manifest'))[1].posts.find(p=>p.id===id).bondMask,13);
 assert.equal((await req('/api/admin/posts/'+id,'PUT',{...row,bondMask:null}))[1].post.bondMask,null);
-assert.equal((await req('/api/admin/posts','POST',{...row,section:'events',bondMask:null}))[0],201);
+assert.equal((await req('/api/admin/posts','POST',{...row,section:'events',bondMask:null,status:'published'}))[0],201);
+for (const invalid of [{...oldTab,status:'published'},{...row,bondMask:null,status:'published'}]) {
+ const r=await req('/api/admin/posts','POST',invalid);assert.deepEqual(r,[400,{error:'bond_required'}]);
+}
+assert.equal((await req('/api/admin/posts','POST',{...row,bondMask:null,status:'draft'}))[0],201);
+assert.equal((await req('/api/admin/posts/'+id,'PUT',{...row,bondMask:null,status:'withdrawn'}))[0],200);
+assert.equal((await req('/api/admin/posts/'+id,'PUT',{...row,bondMask:15,status:'published'}))[1].post.bondMask,15);
 const html=file('admin-ui/admin/index.html','utf8');
 assert.equal((html.split('id="bond-mask"')[1].split('</select>')[0].match(/<option value="\d+"/g)||[]).length,11);
 console.log('PASS migration keeps old posts, 11 choices, tag save/edit/publish, privacy, export, invalid rejection');
