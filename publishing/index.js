@@ -148,7 +148,12 @@ async function serve(req,env,ctx){
  if(path==='/api/posts'&&method==='GET'){
   const section=u.searchParams.get('section');must(sections.includes(section),400,'invalid_section');
   const offsetParam=u.searchParams.get('offset')||'0';must(/^\d{1,6}$/.test(offsetParam),400,'invalid_offset');
-  const rows=await all(env,"SELECT * FROM posts WHERE section=? AND status='published' ORDER BY published_at DESC,id DESC LIMIT 26 OFFSET ?",section,Number(offsetParam));
+  const tag=u.searchParams.get('bond');
+  const mask=tag===null?null:Number(tag);
+  must(tag===null||(section==='bonds'&&/^\d{1,2}$/.test(tag)&&bondMasks.has(mask)),400,'invalid_bond');
+  const where=mask===null?'':' AND bond_mask=?';
+  const params=mask===null?[section,Number(offsetParam)]:[section,mask,Number(offsetParam)];
+  const rows=await all(env,"SELECT * FROM posts WHERE section=? AND status='published'"+where+" ORDER BY published_at DESC,id DESC LIMIT 26 OFFSET ?",...params);
   return json({posts:await withPics(env,rows.slice(0,25),u.origin,false),nextOffset:rows.length===26?Number(offsetParam)+25:null});
  }
  const pubPhoto=path.match(/^\/media\/([^/]+)$/);
