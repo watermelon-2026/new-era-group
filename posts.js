@@ -96,6 +96,10 @@ function card(post) {
   article.append(node('h3','',post.title));
   const meta = node('div','neg-post-meta');
   if (post.author?.name) meta.append(node('span','neg-post-author',post.author.name));
+  if (post.section === 'bonds' && Number.isInteger(post.bondMask)) {
+    const bondLabel = document.querySelector('#page-bonds [data-bond-filter="' + post.bondMask + '"]')?.textContent.trim();
+    if (bondLabel) meta.append(node('span','neg-post-bond-tag',bondLabel));
+  }
   for(const [when,key,dateOnly] of [[post.eventDate,'eventDate',true],[post.publishedAt,'published',false]]) {
     const text=dateText(when,dateOnly);
     if(!text)continue;

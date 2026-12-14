@@ -1121,3 +1121,5 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
   #contact-info .neg-contact-note { font-size: clamp(14px, 4.1vw, 20px); }
   #contact-info .neg-contact-note p { letter-spacing: -.012em; transform: scaleX(.88); transform-origin: center; }
 }
+
+.neg-post-meta .neg-post-bond-tag { display: inline-flex; align-items: center; padding: .14em .55em; border: 1px solid currentColor; border-radius: 99px; color: #276444; line-height: 1.25; }
