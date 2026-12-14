@@ -1099,5 +1099,24 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
 
 #home-screen .carousel-slide.slide-teal { background-size: contain; }
 
-#contact-info .neg-contact-note { margin-block-start: clamp(1.8rem, 5vw, 3.25rem); text-align: center; color: var(--ink); font-size: clamp(10px, 3.25vw, 17px); font-weight: 500; line-height: 2; }
-#contact-info .neg-contact-note p { margin: 0; white-space: nowrap; }
+#contact-info .neg-contact-note {
+  margin-block-start: clamp(1.8rem, 5vw, 3.25rem);
+  display: grid;
+  row-gap: 5px;
+  text-align: center;
+  color: var(--ink);
+  font-size: clamp(17px, 1.6vw, 22px);
+  font-weight: 700;
+  line-height: 1.7;
+}
+#contact-info .neg-contact-note p { margin: 0; text-wrap: balance; }
+@media (max-width: 760px), (max-width: 1000px) and (pointer: coarse) {
+  #contact-info .neg-contact-note {
+    row-gap: .25em;
+    font-size: clamp(13px, 3.65vw, 18px);
+    line-height: 1.48;
+  }
+}
+@media (max-width: 760px) {
+  #contact-info .neg-contact-note { font-size: clamp(14px, 4.1vw, 20px); }
+}
