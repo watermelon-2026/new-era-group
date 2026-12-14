@@ -131,6 +131,7 @@ function card(post) {
   if (gallery.childElementCount) article.append(gallery);
   return article;
 }
+const pinnedPostIds = Object.freeze({"events":"fc30fcfc-9354-4c51-bc4b-94741b81ef48","bonds":"d54f3ac9-cdaa-4b72-b9bd-48132bb7a207"});
 const sections = [...document.querySelectorAll('[data-neg-feed]')].map(el=>({el,key:el.dataset.negFeed,page:el.closest('[data-page]'),phase:'idle',posts:[],limit:8}));
 const bondFeed = sections.find(f=>f.key==='bonds');
 const bondsPanel = document.getElementById('page-bonds');
@@ -139,6 +140,7 @@ function filterBonds(mask) {
   if(!bondFeed || (mask!==null && !bondMaskSet.has(mask)) || (bondFeed.mask??null)===mask) return;
   bondFeed.mask=mask;
   bondFeed.posts=[];
+  bondFeed.pinned=null;
   bondFeed.limit=8;
   bondFeed.nextOffset=null;
   void load(bondFeed,0,true);
@@ -173,7 +175,15 @@ function render(feed) {
     status('error'); const retry=node('button','neg-feed-more',t('reload')); retry.type='button';
     retry.addEventListener('click',()=>void load(feed)); statusPane.append(retry); return;
   }
-  if(!feed.posts.length) {
+  const pinned=feed.pinned;
+  if(pinned) {
+    const group=node('section','neg-feed-pinned');
+    const article=card(pinned);
+    article.classList.add('neg-post-pinned');
+    article.prepend(node('span','neg-post-pin',lang()==='zh'?'置顶':'Pinned'));
+    group.append(article);pane.append(group);
+  }
+  if(!feed.posts.length && !pinned) {
     if(feed.key==='bonds' && Number.isInteger(feed.mask)) {
       const empty=node('p','neg-feed-status',lang()==='zh'?'这组羁绊还没有发布的帖子。':'No published posts for this group yet.');
       empty.setAttribute('role','status');pane.append(empty);
@@ -181,13 +191,14 @@ function render(feed) {
     return;
   }
   const today=chinaToday();
-  const upcoming=feed.posts.filter(p=>p.eventDate && p.eventDate>=today).sort((a,b)=>a.eventDate.localeCompare(b.eventDate));
-  const past=feed.posts.filter(p=>!p.eventDate || p.eventDate<today).sort((a,b)=>String(b.eventDate||b.publishedAt).localeCompare(String(a.eventDate||a.publishedAt)));
-  const groups=feed.key==='events' ? [['upcoming',upcoming],['past',past]] : [['bonds',feed.posts]];
+  const ordinary=feed.posts.filter(p=>p.id!==pinned?.id);
+  const upcoming=ordinary.filter(p=>p.eventDate && p.eventDate>=today).sort((a,b)=>a.eventDate.localeCompare(b.eventDate));
+  const past=ordinary.filter(p=>!p.eventDate || p.eventDate<today).sort((a,b)=>String(b.eventDate||b.publishedAt).localeCompare(String(a.eventDate||a.publishedAt)));
+  const groups=feed.key==='events' ? [['upcoming',upcoming],['past',past]] : [['bonds',ordinary]];
   for(const [key,posts] of groups) {
     const isRecap = key === 'past' && recap;
     if(!posts.length) {
-      if (isRecap) status('pastEmpty');
+      if (isRecap && (!pinned || (pinned.eventDate && pinned.eventDate>=today))) status('pastEmpty');
       continue;
     }
     const target = isRecap ? recap : pane;
@@ -208,22 +219,42 @@ function render(feed) {
     older.addEventListener('click',()=>void load(feed,feed.nextOffset)); statusPane.append(older);
   }
 }
+async function getFeedPage(key, mask, offset, signal=AbortSignal.timeout(8000)) {
+  const query=new URLSearchParams({section:key,offset:String(offset)});
+  if(mask!==null) query.set('bond',String(mask));
+  const res=await fetch(host+'/api/posts?'+query,{credentials:'omit',signal});
+  if(!res.ok) throw Error('Unavailable');
+  const data=await res.json();
+  if(!Array.isArray(data.posts)) throw Error('Unavailable');
+  const posts=data.posts.filter(p=>p && p.section===key && p.status==='published' && (mask===null||p.bondMask===mask) && typeof p.title==='string' && typeof p.body==='string');
+  return {posts,nextOffset:Number.isInteger(data.nextOffset)&&data.nextOffset>offset?data.nextOffset:null};
+}
+async function locatePinned(feed,mask,offset,request) {
+  // The two tutorial posts can age past the first page as the group adds posts.
+  // Continue in the same public filter; never surface an unmatched or withdrawn post.
+  const signal=AbortSignal.timeout(14000);
+  try {
+    for(let n=0; n<12 && Number.isInteger(offset) && feed.request===request && !feed.pinned; n++) {
+      const page=await getFeedPage(feed.key,mask,offset,signal);
+      if(feed.request!==request || feed.pinned) return;
+      const post=page.posts.find(p=>p.id===pinnedPostIds[feed.key]);
+      if(post) { feed.pinned=post; render(feed); return; }
+      offset=page.nextOffset;
+    }
+  } catch {}
+}
 async function load(feed, offset = 0, replace = false) {
   if(!host || (feed.phase==='loading' && !replace)) return;
   const request = feed.request = (feed.request||0)+1;
   const mask=Number.isInteger(feed.mask)?feed.mask:null;
   feed.phase='loading'; render(feed);
   try {
-    const query=new URLSearchParams({section:feed.key,offset:String(offset)});
-    if(mask!==null) query.set('bond',String(mask));
-    const res=await fetch(host+'/api/posts?'+query,{credentials:'omit',signal:AbortSignal.timeout(8000)});
-    if(!res.ok) throw Error('Unavailable');
-    const data=await res.json();
+    const {posts:page,nextOffset}=await getFeedPage(feed.key,mask,offset);
     if(feed.request!==request) return;
-    if(!Array.isArray(data.posts)) throw Error('Unavailable');
-    const page=data.posts.filter(p=>p && p.section===feed.key && p.status==='published' && (mask===null||p.bondMask===mask) && typeof p.title==='string' && typeof p.body==='string');
     feed.posts=offset ? [...feed.posts,...page.filter(p=>!feed.posts.some(q=>q.id===p.id))] : page;
-    feed.nextOffset=Number.isInteger(data.nextOffset) && data.nextOffset>offset ? data.nextOffset : null;
+    feed.nextOffset=nextOffset;
+    feed.pinned=feed.posts.find(p=>p.id===pinnedPostIds[feed.key])||(offset?feed.pinned:null);
+    if(!feed.pinned && feed.nextOffset!==null) void locatePinned(feed,mask,feed.nextOffset,request);
     if(offset) feed.limit=feed.posts.length;
     feed.phase='ready';
     feed.loadedAt=Date.now();

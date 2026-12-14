@@ -1127,3 +1127,7 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
 .neg-feed-filter-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem; margin-block:0 1rem; }
 .neg-feed-filter-controls .neg-feed-more { margin:0; }
 .neg-feed-filter-controls .neg-post-bond-tag { border:1px solid currentColor; border-radius:99px; color:#276444; padding:.2em .65em; }
+
+.neg-feed-pinned { margin-block: 0 1.1rem; }
+.neg-post-pinned { border-inline-start: 3px solid #276444; }
+.neg-post-pin { display:inline-flex; margin-block-end:.4rem; padding:.15em .55em; border:1px solid currentColor; border-radius:99px; color:#276444; font-size:.8rem; font-weight:700; }
