@@ -947,10 +947,9 @@ main:has(.content-page:not([hidden])){padding-top:80px}
 .neg-post h3{margin:0 0 10px;line-height:1.25;font-size:clamp(19px,2.7vw,27px);overflow-wrap:anywhere}
 .neg-post-meta{display:flex;gap:8px 16px;flex-wrap:wrap;color:#456756;font-size:.875rem}
 .neg-post-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;margin:12px 0 0}
-.neg-post-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.neg-post-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:8px;margin-top:16px}
 .neg-post-gallery a{display:block;border-radius:10px;overflow:hidden;cursor:zoom-in}
-.neg-post-gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
-.neg-post-gallery a:only-child img{aspect-ratio:16/9}
+.neg-post-gallery img{width:100%;height:auto;aspect-ratio:auto;object-fit:contain;display:block}
 .neg-post-gallery a:only-child{grid-column:1/-1}
 .footer-links{display:flex;gap:10px 18px;flex-wrap:wrap;justify-content:end}
 .neg-feed-status{font-size:.9rem;color:#456756}
@@ -1129,5 +1128,4 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
 .neg-feed-filter-controls .neg-post-bond-tag { border:1px solid currentColor; border-radius:99px; color:#276444; padding:.2em .65em; }
 
 .neg-feed-pinned { margin-block: 0 1.1rem; }
-.neg-post-pinned { border-inline-start: 3px solid #276444; }
 .neg-post-pin { display:inline-flex; margin-block-end:.4rem; padding:.15em .55em; border:1px solid currentColor; border-radius:99px; color:#276444; font-size:.8rem; font-weight:700; }
