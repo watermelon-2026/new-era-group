@@ -1,1 +1,283 @@
-var H=new Map,F=new TextDecoder("utf-8",{fatal:!0});function A(e){if(!/^[A-Za-z0-9_-]+$/.test(e))throw Error("invalid jwt encoding");return Uint8Array.from(atob(e.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(e.length/4)*4,"=")),t=>t.charCodeAt(0))}async function U(e,t){try{let o=e.headers.get("Cf-Access-Jwt-Assertion"),n=(t.ACCESS_ISSUER||"").replace(/\/$/,"");if(!o||o.length>1e4||!t.ACCESS_AUD||!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(n))return null;let s=o.split(".");if(s.length!==3)return null;let[i,r,a]=s,d=JSON.parse(F.decode(A(i))),p=JSON.parse(F.decode(A(r))),f=Math.floor(Date.now()/1e3);if(d.alg!=="RS256"||typeof d.kid!="string"||p.iss!==n||!Array.isArray(p.aud)||!p.aud.includes(t.ACCESS_AUD)||!Number.isSafeInteger(p.exp)||p.exp<=f||!Number.isSafeInteger(p.iat)||p.iat>f+30||p.nbf!==void 0&&(!Number.isSafeInteger(p.nbf)||p.nbf>f+30)||typeof p.email!="string")return null;let c=H.get(n);if(!c||c.until<Date.now()||!c.keys.some(S=>S.kid===d.kid)&&Date.now()-c.fetched>3e4){let S=await fetch(n+"/cdn-cgi/access/certs",{redirect:"error",signal:AbortSignal.timeout(5e3)});if(!S.ok)return null;let I=await S.json();if(!Array.isArray(I.keys))return null;c={keys:I.keys,fetched:Date.now(),until:Date.now()+3e5},H.set(n,c)}let u=c.keys.find(S=>S.kid===d.kid&&S.kty==="RSA");if(!u)return null;let h=await crypto.subtle.importKey("jwk",u,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},!1,["verify"]);if(!await crypto.subtle.verify("RSASSA-PKCS1-v1_5",h,A(a),new TextEncoder().encode(i+"."+r)))return null;let _=JSON.parse(t.MEMBERS_JSON||"{}"),w=p.email.trim().toLowerCase();if(!Object.hasOwn(_,w))return null;let y=_[w];return!y||typeof y.id!="string"||typeof y.name!="string"||!["admin","member"].includes(y.role)?null:{id:y.id,name:y.name,role:y.role}}catch{return null}}var K=new TextEncoder,M=2056,X=Uint32Array.from({length:256},(e,t)=>{for(let o=0;o<8;o++)t=t>>>1^(t&1?3988292384:0);return t>>>0});function O(e,t){let o=new Uint8Array(e),n=new DataView(o.buffer);return n.setUint32(0,t,!0),{b:o,w:(s,i)=>n.setUint16(s,i,!0),l:(s,i)=>n.setUint32(s,i,!0)}}async function*Z(e){let t=0,o=[];for(let i of e){let r=K.encode(i.path),a=t,{b:d,w:p}=O(30,67324752);p(4,20),p(6,M),p(12,33),p(26,r.length),yield d,yield r,t+=d.length+r.length;let f=4294967295,c=0;for await(let h of await i.read()){for(let _ of h)f=f>>>8^X[(f^_)&255];c+=h.byteLength,t+=h.byteLength,yield h}f=(f^4294967295)>>>0;let u=O(16,134695760);u.l(4,f),u.l(8,c),u.l(12,c),yield u.b,t+=16,o.push({name:r,at:a,crc:f,size:c})}let n=t;for(let{name:i,at:r,crc:a,size:d}of o){let{b:p,w:f,l:c}=O(46,33639248);f(4,20),f(6,20),f(8,M),f(14,33),c(16,a),c(20,d),c(24,d),f(28,i.length),c(42,r),yield p,yield i,t+=p.length+i.length}let s=O(22,101010256);s.w(8,o.length),s.w(10,o.length),s.l(12,t-n),s.l(16,n),yield s.b}function k(e){if(e.length>65535||e.reduce((o,n)=>o+n.bytes+1024,0)>4294967295)throw Error("ZIP exceeds size limit");let t=Z(e);return new ReadableStream({async pull(o){try{let{value:n,done:s}=await t.next();s?o.close():o.enqueue(n)}catch(n){o.error(n)}},async cancel(){await t.return()}})}var J=["events","bonds"],Q=["draft","published","withdrawn"],T=e=>typeof e=="string"&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(e),C=()=>new Date().toISOString(),W=4*1024*1024,D={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"},g=class extends Error{constructor(t,o){super(o),this.status=t}};function l(e,t,o){if(!e)throw new g(t,o)}var m=(e,t=200)=>Response.json(e,{status:t,headers:D}),E=(e,t,...o)=>o.length?e.DB.prepare(t).bind(...o):e.DB.prepare(t),b=async(e,t,...o)=>(await E(e,t,...o).all()).results;async function G(e,t){l(!(Number(e.headers.get("Content-Length"))>t),413,"payload_too_large");let o=e.body?.getReader();l(o,400,"missing_body");let n=[],s=0;try{for(;;){let{done:a,value:d}=await o.read();if(a)break;s+=d.length,l(s<=t,413,"payload_too_large"),n.push(d)}}finally{await o.cancel().catch(()=>{})}let i=new Uint8Array(s),r=0;for(let a of n)i.set(a,r),r+=a.length;return i}async function Y(e){l(e.headers.get("Content-Type")?.startsWith("application/json"),415,"invalid_content_type");try{return JSON.parse(new TextDecoder("utf-8",{fatal:!0}).decode(await G(e,65536)))}catch(t){throw t instanceof g?t:new g(400,"invalid_json")}}function v(e){if(typeof e!="string"||!/^\d{4}-\d{2}-\d{2}$/.test(e))return!1;let t=new Date(e+"T00:00:00Z");return Number.isFinite(+t)&&t.toISOString().slice(0,10)===e}function q(e){l(e&&J.includes(e.section)&&Q.includes(e.status)&&typeof e.title=="string"&&typeof e.body=="string"&&e.title.length<=150&&e.body.length<=12e3,400,"invalid_post");let t=e.title.trim(),o=e.body.trim(),n=e.section==="events"&&e.eventDate||null;l(!n||v(n),400,"invalid_date"),l(Array.isArray(e.photos)&&e.photos.length<=9,400,"too_many_photos"),l(e.status!=="published"||t&&(o||e.photos.length),400,"missing_content");let s=new Set,i=e.photos.map(r=>(l(r&&T(r.id)&&!s.has(r.id)&&typeof r.alt=="string"&&r.alt.length<=180,400,"invalid_photo"),s.add(r.id),{id:r.id,alt:r.alt.trim()}));return{section:e.section,status:e.status,title:t,body:o,eventDate:n,photos:i}}function x(e,t,o,n){return{id:e.id,section:e.section,title:e.title,body:e.body,eventDate:e.event_date,status:e.status,createdAt:e.created_at,publishedAt:e.published_at,updatedAt:e.updated_at,author:{id:e.author_id,name:e.author_name},photos:t.map(s=>({id:s.id,alt:s.alt,url:o+(n?"/api/admin/photos/":"/media/")+s.id}))}}var L="SELECT l.post_id,p.id,p.ext,p.mime,p.bytes,l.alt FROM post_photos l JOIN photos p ON p.id=l.photo_id WHERE p.pending_delete=0",tt=(e,t)=>b(e,L+" AND l.post_id=? ORDER BY l.position",t);async function B(e,t,o,n){let s=new Map(t.map(i=>[i.id,[]]));for(let i=0;i<t.length;i+=90){let r=t.slice(i,i+90).map(d=>d.id),a=await b(e,L+" AND l.post_id IN ("+r.map(()=>"?").join(",")+") ORDER BY l.post_id,l.position",...r);for(let d of a)s.get(d.post_id).push(d)}return t.map(i=>x(i,s.get(i.id),o,n))}async function N(e,t,o){let n=await E(e,"SELECT * FROM posts WHERE id=?",t).first();return l(n,404,"not_found"),l(o.role==="admin"||n.author_id===o.id,403,"forbidden"),n}async function j(e,t,o,n,s){let i=q(await Y(e)),r=n?await N(t,n,o):null,a=C();n=n||crypto.randomUUID();let d=i.status==="published"?r?.status==="published"?r.published_at:a:r?.published_at||null;for(let w of i.photos){let y=await E(t,"SELECT p.owner_id,p.pending_delete,l.post_id FROM photos p LEFT JOIN post_photos l ON l.photo_id=p.id WHERE p.id=?",w.id).first();l(y&&!y.pending_delete&&(!y.post_id||y.post_id===n)&&(o.role==="admin"||y.owner_id===o.id||y.post_id===n),400,"photo_not_available")}let p=E(t,"INSERT INTO posts (id,section,title,body,event_date,status,author_id,author_name,created_at,updated_at,published_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",n,i.section,i.title,i.body,i.eventDate,i.status,o.id,o.name,a,a,d),f=E(t,"UPDATE posts SET section=?,title=?,body=?,event_date=?,status=?,updated_at=?,published_at=? WHERE id=?",i.section,i.title,i.body,i.eventDate,i.status,a,d,n),c=i.photos.map(w=>w.id),u=E(t,"UPDATE photos SET pending_delete=1 WHERE id IN (SELECT photo_id FROM post_photos WHERE post_id=?)"+(c.length?" AND id NOT IN ("+c.map(()=>"?").join(",")+")":"")+" RETURNING id",n,...c),h;try{[,h]=await t.DB.batch([r?f:p,u,E(t,"DELETE FROM post_photos WHERE post_id=?",n),...i.photos.map((w,y)=>E(t,"INSERT INTO post_photos (post_id,photo_id,position,alt) VALUES (?,?,?,?)",n,w.id,y,w.alt))])}catch{throw new g(409,"save_conflict")}let _=!1;try{await P(t,(h?.results||[]).map(w=>w.id))}catch{_=!0}return m({post:x(await N(t,n,o),await tt(t,n),s,!0),..._?{purgePending:!0}:{}},r?200:201)}function et(e){let t=(...n)=>n.every((s,i)=>e[i]===s);if(t(255,216,255))return["image/jpeg","jpg"];if(t(137,80,78,71,13,10,26,10))return["image/png","png"];let o=(n,s)=>String.fromCharCode(...e.slice(n,s));return o(0,4)==="RIFF"&&o(8,12)==="WEBP"?["image/webp","webp"]:o(4,8)==="ftyp"&&["avif","avis"].includes(o(8,12))?["image/avif","avif"]:[]}async function ot(e,t,o,n){let s=e.headers.get("Content-Type");l(s?.startsWith("multipart/form-data;"),415,"invalid_content_type");let i=await G(e,W+65536),r;try{r=await new Response(i,{headers:{"Content-Type":s}}).formData()}catch{throw new g(400,"invalid_upload")}let a=r.get("file");l(a instanceof File&&a.size>0&&a.size<=W,400,"invalid_upload");let d=new Uint8Array(await a.arrayBuffer()),[p,f]=et(d);l(p,415,"unsupported_image");let c=crypto.randomUUID();try{await E(t,"INSERT INTO photos(id,owner_id,mime,ext,bytes,created_at) VALUES (?,?,?,?,?,?)",c,o.id,p,f,d.length,C()).run()}catch(u){throw/CHECK constraint failed/i.test(String(u))?new g(507,"storage_quota_reached"):u}try{await t.PHOTOS.put(c,d,{httpMetadata:{contentType:p}})}catch(u){try{await t.PHOTOS.delete(c),await E(t,"DELETE FROM photos WHERE id=?",c).run()}catch{}throw u}return m({photo:{id:c,url:n+"/api/admin/photos/"+c}},201)}async function z(e,t,o,n){let s=await E(e,"SELECT p.*,posts.status,posts.author_id FROM photos p LEFT JOIN post_photos l ON l.photo_id=p.id LEFT JOIN posts ON posts.id=l.post_id WHERE p.id=? AND p.pending_delete=0",t).first();l(s&&(o?o.role==="admin"||o.id===s.owner_id||o.id===s.author_id:s.status==="published"),404,"not_found");let i=await(n?e.PHOTOS.head(t):e.PHOTOS.get(t));return l(i,404,"not_found"),new Response(n?null:i.body,{headers:{...D,"Content-Type":s.mime,"Content-Length":String(i.size),"Cross-Origin-Resource-Policy":o?"same-origin":"cross-origin","Content-Security-Policy":"default-src 'none'; sandbox"}})}async function P(e,t){t.length&&(await e.PHOTOS.delete(t),await e.DB.batch(t.map(o=>E(e,"DELETE FROM photos WHERE id=? AND pending_delete=1",o))))}async function nt(e,t,o,n){l((await Y(e))?.confirm===!0,400,"confirmation_required"),await N(t,o,n);let[s]=await t.DB.batch([E(t,"UPDATE photos SET pending_delete=1 WHERE id IN (SELECT photo_id FROM post_photos WHERE post_id=?) RETURNING id",o),E(t,"DELETE FROM posts WHERE id=?",o)]);try{await P(t,s.results.map(i=>i.id))}catch{return m({ok:!0,purgePending:!0},202)}return m({ok:!0})}async function st(e,t,o){let n=await E(e,"SELECT owner_id FROM photos WHERE id=?",t).first();l(n&&(n.owner_id===o.id||o.role==="admin"),404,"not_found");let s=await E(e,"UPDATE photos SET pending_delete=1 WHERE id=? AND NOT EXISTS(SELECT 1 FROM post_photos WHERE photo_id=?) RETURNING id",t,t).first();l(s,409,"photo_in_use");try{await P(e,[t])}catch{return m({ok:!0,purgePending:!0},202)}return m({ok:!0})}async function $(e){let t=await b(e,"SELECT * FROM posts ORDER BY created_at,id"),o=await b(e,L+" ORDER BY l.post_id,l.position"),n=new Map(t.map(a=>[a.id,[]])),s=[];for(let a of o){if(!n.has(a.post_id))continue;let d="images/"+a.id+"."+a.ext;s.push({id:a.id,path:d,bytes:a.bytes,read:async()=>{let p=await e.PHOTOS.get(a.id);if(!p)throw Error("missing export photo");return p.body}}),n.get(a.post_id).push({id:a.id,alt:a.alt,path:d,mime:a.mime,bytes:a.bytes})}let i=C(),r={schemaVersion:1,exportedAt:i,posts:t.map(a=>({...x(a,[],"",!0),photos:n.get(a.id)}))};return{stamp:i,manifest:r,files:s}}async function it(e){let{stamp:t,manifest:o,files:n}=await $(e),s=new TextEncoder().encode(JSON.stringify(o,null,2));return l(n.length<=35&&n.reduce((i,r)=>i+r.bytes,0)<=2e6,413,"export_use_browser"),new Response(k([{path:"posts.json",bytes:s.length,read:async()=>[s]},...n]),{headers:{...D,"Content-Type":"application/zip","Content-Disposition":'attachment; filename="neg-posts-'+t.slice(0,10)+'.zip"'}})}var R=e=>e==="GET"||e==="HEAD";async function at(e,t){let o=new URL(e.url),n=o.pathname,s=e.method;if(n==="/api/posts"&&s==="GET"){let c=o.searchParams.get("section");l(J.includes(c),400,"invalid_section");let u=o.searchParams.get("offset")||"0";l(/^\d{1,6}$/.test(u),400,"invalid_offset");let h=await b(t,"SELECT * FROM posts WHERE section=? AND status='published' ORDER BY published_at DESC,id DESC LIMIT 26 OFFSET ?",c,Number(u));return m({posts:await B(t,h.slice(0,25),o.origin,!1),nextOffset:h.length===26?Number(u)+25:null})}let i=n.match(/^\/media\/([^/]+)$/);if(i&&T(i[1])&&R(s))return z(t,i[1],null,s==="HEAD");if(String(t.FEED_ONLY)==="1")throw new g(404,"not_found");let r=n==="/admin"||n.startsWith("/admin/"),a=n.startsWith("/api/admin/");l(r||a,404,"not_found");let d=await U(e,t);if(l(d,403,"forbidden"),r){if(l(R(s)&&t.ASSETS,404,"not_found"),n==="/admin")return Response.redirect(new URL("/admin/",o),302);let c=await t.ASSETS.fetch(e),u=new Headers(c.headers);for(let[h,_]of Object.entries(D))u.set(h,_);return u.set("X-Frame-Options","DENY"),u.set("Referrer-Policy","no-referrer"),new Response(c.body,{status:c.status,headers:u})}if(R(s)||l(e.headers.get("Origin")===o.origin,403,"invalid_origin"),n==="/api/admin/me"&&s==="GET")return m({member:d});if(n==="/api/admin/posts"){if(s==="POST")return j(e,t,d,null,o.origin);if(s==="GET"){let c=o.searchParams.get("offset")||"0";l(/^\d{1,6}$/.test(c),400,"invalid_offset");let u=Number(c),h=d.role==="admin"?await b(t,"SELECT * FROM posts ORDER BY updated_at DESC,id DESC LIMIT 101 OFFSET ?",u):await b(t,"SELECT * FROM posts WHERE author_id=? ORDER BY updated_at DESC,id DESC LIMIT 101 OFFSET ?",d.id,u);return m({posts:await B(t,h.slice(0,100),o.origin,!0),nextOffset:h.length===101?u+100:null})}}let p=n.match(/^\/api\/admin\/posts\/([^/]+)$/);if(p&&T(p[1])){if(s==="PUT")return j(e,t,d,p[1],o.origin);if(s==="DELETE")return nt(e,t,p[1],d)}if(n==="/api/admin/photos"&&s==="POST")return ot(e,t,d,o.origin);let f=n.match(/^\/api\/admin\/photos\/([^/]+)$/);if(f&&T(f[1])){if(R(s))return z(t,f[1],d,s==="HEAD");if(s==="DELETE")return st(t,f[1],d)}if(n==="/api/admin/usage"&&s==="GET"){let c=await E(t,"SELECT bytes FROM storage_quota WHERE id=1").first();return m({bytes:c?.bytes||0,warningBytes:25e8,limitBytes:3e9})}if((n==="/api/admin/export"||n==="/api/admin/export-manifest")&&s==="GET")return l(d.role==="admin",403,"forbidden"),n.endsWith("-manifest")?m((await $(t)).manifest):it(t);throw new g(404,"not_found")}var V={async fetch(e,t){let o=new URL(e.url),n=o.pathname==="/api/posts"||o.pathname.startsWith("/media/"),s;try{s=await at(e,t)}catch(a){s=a instanceof g?m({error:a.message},a.status):m({error:"server_error"},500),a instanceof g||console.error(a)}if(!n)return s;let i=new Headers(s.headers);i.set("Vary","Origin");let r=t.PUBLIC_ORIGIN||"https://watermelon-2026.github.io";return e.headers.get("Origin")===r&&i.set("Access-Control-Allow-Origin",r),new Response(s.body,{status:s.status,headers:i})}};var ft={fetch(e,t){return V.fetch(e,{DB:t.DB,PHOTOS:t.PHOTOS,FEED_ONLY:"1",PUBLIC_ORIGIN:"https://watermelon-2026.github.io"})}};export{ft as default};
+const keys = new Map();
+const decoder = new TextDecoder('utf-8',{fatal:true});
+function decode(text) {
+ if (!/^[A-Za-z0-9_-]+$/.test(text)) throw Error('invalid jwt encoding');
+ return Uint8Array.from(atob(text.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(text.length/4)*4,'=')), c=>c.charCodeAt(0));
+}
+function memberFor(env, email) {
+ if(typeof email!=='string')return null;
+ const members=JSON.parse(env.MEMBERS_JSON||'{}'), normalized=email.trim().toLowerCase();
+ if(!Object.hasOwn(members,normalized))return null;
+ const m=members[normalized];
+ return m&&typeof m.id==='string'&&typeof m.name==='string'&&['admin','member'].includes(m.role)?{id:m.id,name:m.name,role:m.role}:null;
+}
+const audienceList=env=>String(env.ACCESS_AUD||'').trim().split(/[\s,]+/).filter(v=>/^[a-f0-9]{64}$/i.test(v));
+async function verifyMember(req, env, ctx) {
+ const auds=audienceList(env);
+ if(ctx?.access&&typeof ctx.access.getIdentity==='function'){
+  try {
+   const received=Array.isArray(ctx.access.aud)?ctx.access.aud:[ctx.access.aud];
+   if(received.some(aud=>auds.includes(aud))){
+    const identity=await ctx.access.getIdentity();
+    const member=memberFor(env,identity?.email);
+    if(member)return member;
+   }
+  }catch{}
+ }
+ try {
+  const token=req.headers.get('Cf-Access-Jwt-Assertion'), issuer=(env.ACCESS_ISSUER||'').replace(/\/$/,'');
+  if (!token||token.length>10000||!env.ACCESS_AUD||!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(issuer)) return null;
+  const parts=token.split('.'); if(parts.length!==3)return null;
+  const [h,p,s]=parts, header=JSON.parse(decoder.decode(decode(h))), claims=JSON.parse(decoder.decode(decode(p))), time=Math.floor(Date.now()/1000);
+  if(header.alg!=='RS256'||typeof header.kid!=='string'||claims.iss!==issuer||!Array.isArray(claims.aud)||!claims.aud.some(aud=>auds.includes(aud))||!Number.isSafeInteger(claims.exp)||claims.exp<=time||!Number.isSafeInteger(claims.iat)||claims.iat>time+30||(claims.nbf!==undefined&&(!Number.isSafeInteger(claims.nbf)||claims.nbf>time+30))||typeof claims.email!=='string')return null;
+  let set=keys.get(issuer);
+  if(!set||set.until<Date.now()||(!set.keys.some(k=>k.kid===header.kid)&&Date.now()-set.fetched>30000)) {
+   const res=await fetch(issuer+'/cdn-cgi/access/certs',{redirect:'error',signal:AbortSignal.timeout(5000)});
+   if(!res.ok)return null;const data=await res.json();if(!Array.isArray(data.keys))return null;
+   set={keys:data.keys,fetched:Date.now(),until:Date.now()+300000};keys.set(issuer,set);
+  }
+  const jwk=set.keys.find(k=>k.kid===header.kid&&k.kty==='RSA');if(!jwk)return null;
+  const key=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
+  if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,decode(s),new TextEncoder().encode(h+'.'+p)))return null;
+  return memberFor(env,claims.email);
+ } catch {return null;}
+}
+
+const enc=new TextEncoder(), flags=0x0808;
+const table=Uint32Array.from({length:256},(_,i)=>{for(let k=0;k<8;k++)i=(i>>>1)^(i&1?0xedb88320:0);return i>>>0;});
+function head(n,signature){const b=new Uint8Array(n),d=new DataView(b.buffer);d.setUint32(0,signature,true);return {b,w:(p,v)=>d.setUint16(p,v,true),l:(p,v)=>d.setUint32(p,v,true)};}
+async function* zipParts(entries){
+ let offset=0;const directory=[];
+ for(const e of entries){
+  const name=enc.encode(e.path),at=offset,{b,w}=head(30,0x04034b50);
+  w(4,20);w(6,flags);w(12,0x21);w(26,name.length);yield b;yield name;offset+=b.length+name.length;
+  let crc=0xffffffff,size=0;
+  for await(const chunk of await e.read()){
+   for(const x of chunk)crc=(crc>>>8)^table[(crc^x)&255];
+   size+=chunk.byteLength;offset+=chunk.byteLength;yield chunk;
+  }
+  crc=(crc^0xffffffff)>>>0;
+  const desc=head(16,0x08074b50);desc.l(4,crc);desc.l(8,size);desc.l(12,size);
+  yield desc.b;offset+=16;directory.push({name,at,crc,size});
+ }
+ const start=offset;
+ for(const {name,at,crc,size} of directory){
+  const {b,w,l}=head(46,0x02014b50);
+  w(4,20);w(6,20);w(8,flags);w(14,0x21);l(16,crc);l(20,size);l(24,size);w(28,name.length);l(42,at);
+  yield b;yield name;offset+=b.length+name.length;
+ }
+ const end=head(22,0x06054b50);end.w(8,directory.length);end.w(10,directory.length);end.l(12,offset-start);end.l(16,start);yield end.b;
+}
+function zipStream(entries){
+ if(entries.length>65535||entries.reduce((n,e)=>n+e.bytes+1024,0)>0xffffffff)throw Error('ZIP exceeds size limit');
+ const parts=zipParts(entries);
+ return new ReadableStream({async pull(c){try{const {value,done}=await parts.next();if(done)c.close();else c.enqueue(value);}catch(e){c.error(e);}},async cancel(){await parts.return();}});
+}
+
+
+const sections=['events','bonds'], statuses=['draft','published','withdrawn'];
+const bondMasks=new Set([3, 5, 9, 6, 10, 12, 7, 11, 13, 14, 15]);
+const idOK=id=>typeof id==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id);
+const now=()=>new Date().toISOString(), byteLimit=4*1024*1024;
+const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
+class Fail extends Error{constructor(status,error){super(error);this.status=status;}}
+function must(ok,status,err){if(!ok)throw new Fail(status,err);}
+const json=(object,status=200)=>Response.json(object,{status,headers});
+const st=(env,q,...p)=>p.length?env.DB.prepare(q).bind(...p):env.DB.prepare(q);
+const all=async(env,q,...p)=>(await st(env,q,...p).all()).results;
+async function readBytes(req,limit){
+ must(!(Number(req.headers.get('Content-Length'))>limit),413,'payload_too_large');
+ const reader=req.body?.getReader();must(reader,400,'missing_body');
+ const chunks=[];let n=0;
+ try{for(;;){const {done,value}=await reader.read();if(done)break;n+=value.length;must(n<=limit,413,'payload_too_large');chunks.push(value);}}
+ finally{await reader.cancel().catch(()=>{});}
+ const bytes=new Uint8Array(n);let i=0;for(const c of chunks){bytes.set(c,i);i+=c.length;}return bytes;
+}
+async function parseJson(req){
+ must(req.headers.get('Content-Type')?.startsWith('application/json'),415,'invalid_content_type');
+ try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await readBytes(req,65536)));}
+ catch(e){if(e instanceof Fail)throw e;throw new Fail(400,'invalid_json');}
+}
+function validDate(x){
+ if(typeof x!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x))return false;
+ const d=new Date(x+'T00:00:00Z');return Number.isFinite(+d)&&d.toISOString().slice(0,10)===x;
+}
+function clean(data){
+ must(data&&sections.includes(data.section)&&statuses.includes(data.status)&&typeof data.title==='string'&&typeof data.body==='string'&&data.title.length<=150&&data.body.length<=12000,400,'invalid_post');
+ const title=data.title.trim(),body=data.body.trim(),eventDate=data.section==='events'?(data.eventDate||null):null;
+ must(!eventDate||validDate(eventDate),400,'invalid_date');
+ must(Array.isArray(data.photos)&&data.photos.length<=9,400,'too_many_photos');
+ must(data.status!=='published'||(title&&(body||data.photos.length)),400,'missing_content');
+ const ids=new Set(),photos=data.photos.map(p=>{must(p&&idOK(p.id)&&!ids.has(p.id)&&typeof p.alt==='string'&&p.alt.length<=180,400,'invalid_photo');ids.add(p.id);return {id:p.id,alt:p.alt.trim()};});
+ const bondMask=data.bondMask??null;
+ must(bondMask===null||(data.section==='bonds'&&bondMasks.has(bondMask)),400,'invalid_bond');
+ return {section:data.section,status:data.status,title,body,eventDate,photos,bondMask};
+}
+function asPost(row,photos,origin,isPrivate){
+ return {id:row.id,section:row.section,title:row.title,body:row.body,eventDate:row.event_date,bondMask:row.bond_mask??null,status:row.status,createdAt:row.created_at,publishedAt:row.published_at,updatedAt:row.updated_at,author:{id:row.author_id,name:row.author_name},photos:photos.map(p=>({id:p.id,alt:p.alt,url:origin+(isPrivate?'/api/admin/photos/':'/media/')+p.id}))};
+}
+const picQuery='SELECT l.post_id,p.id,p.ext,p.mime,p.bytes,l.alt FROM post_photos l JOIN photos p ON p.id=l.photo_id WHERE p.pending_delete=0';
+const pictures=(env,id)=>all(env,picQuery+' AND l.post_id=? ORDER BY l.position',id);
+async function withPics(env,rows,origin,isPrivate){
+ const by=new Map(rows.map(p=>[p.id,[]]));
+ for(let i=0;i<rows.length;i+=90){
+  const ids=rows.slice(i,i+90).map(r=>r.id),photos=await all(env,picQuery+' AND l.post_id IN ('+ids.map(()=>'?').join(',')+') ORDER BY l.post_id,l.position',...ids);
+  for(const p of photos)by.get(p.post_id).push(p);
+ }
+ return rows.map(row=>asPost(row,by.get(row.id),origin,isPrivate));
+}
+async function ownsPost(env,id,member){
+ const row=await st(env,'SELECT * FROM posts WHERE id=?',id).first();
+ must(row,404,'not_found');must(member.role==='admin'||row.author_id===member.id,403,'forbidden');return row;
+}
+async function savePost(req,env,member,id,origin){
+ const data=await parseJson(req),post=clean(data),prev=id?await ownsPost(env,id,member):null,stamp=now();id=id||crypto.randomUUID();
+ const bondMask=post.section==='bonds'?(Object.hasOwn(data,'bondMask')?post.bondMask:prev?.bond_mask??null):null;
+ const when=post.status==='published'?(prev?.status==='published'?prev.published_at:stamp):(prev?.published_at||null);
+ for(const p of post.photos){
+  const x=await st(env,'SELECT p.owner_id,p.pending_delete,l.post_id FROM photos p LEFT JOIN post_photos l ON l.photo_id=p.id WHERE p.id=?',p.id).first();
+  must(x&&!x.pending_delete&&(!x.post_id||x.post_id===id)&&(member.role==='admin'||x.owner_id===member.id||x.post_id===id),400,'photo_not_available');
+ }
+ const insert=st(env,'INSERT INTO posts (id,section,title,body,event_date,status,author_id,author_name,created_at,updated_at,published_at,bond_mask) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',id,post.section,post.title,post.body,post.eventDate,post.status,member.id,member.name,stamp,stamp,when,bondMask);
+ const update=st(env,'UPDATE posts SET section=?,title=?,body=?,event_date=?,status=?,updated_at=?,published_at=?,bond_mask=? WHERE id=?',post.section,post.title,post.body,post.eventDate,post.status,stamp,when,bondMask,id);
+ const retained=post.photos.map(p=>p.id);
+ const remove=st(env,'UPDATE photos SET pending_delete=1 WHERE id IN (SELECT photo_id FROM post_photos WHERE post_id=?)'+(retained.length?' AND id NOT IN ('+retained.map(()=>'?').join(',')+')':'')+' RETURNING id',id,...retained);
+ let removed;
+ try{[,removed]=await env.DB.batch([prev?update:insert,remove,st(env,'DELETE FROM post_photos WHERE post_id=?',id),...post.photos.map((p,i)=>st(env,'INSERT INTO post_photos (post_id,photo_id,position,alt) VALUES (?,?,?,?)',id,p.id,i,p.alt))]);}
+ catch{throw new Fail(409,'save_conflict');}
+ let purgePending=false;try{await purge(env,(removed?.results||[]).map(r=>r.id));}catch{purgePending=true;}
+ return json({post:asPost(await ownsPost(env,id,member),await pictures(env,id),origin,true),...(purgePending?{purgePending:true}:{})},prev?200:201);
+}
+function mimeType(data){
+ const starts=(...list)=>list.every((v,i)=>data[i]===v);
+ if(starts(0xff,0xd8,0xff))return ['image/jpeg','jpg'];
+ if(starts(0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a))return ['image/png','png'];
+ const txt=(a,b)=>String.fromCharCode(...data.slice(a,b));
+ if(txt(0,4)==='RIFF'&&txt(8,12)==='WEBP')return ['image/webp','webp'];
+ if(txt(4,8)==='ftyp'&&['avif','avis'].includes(txt(8,12)))return ['image/avif','avif'];
+ return [];
+}
+async function upload(req,env,member,origin){
+ const type=req.headers.get('Content-Type');must(type?.startsWith('multipart/form-data;'),415,'invalid_content_type');
+ const raw=await readBytes(req,byteLimit+65536);
+ let form;try{form=await new Response(raw,{headers:{'Content-Type':type}}).formData();}catch{throw new Fail(400,'invalid_upload');}
+ const f=form.get('file');must(f instanceof File&&f.size>0&&f.size<=byteLimit,400,'invalid_upload');
+ const data=new Uint8Array(await f.arrayBuffer()),[mime,ext]=mimeType(data);must(mime,415,'unsupported_image');
+ const id=crypto.randomUUID();
+ try{await st(env,'INSERT INTO photos(id,owner_id,mime,ext,bytes,created_at) VALUES (?,?,?,?,?,?)',id,member.id,mime,ext,data.length,now()).run();}
+ catch(e){if(/CHECK constraint failed/i.test(String(e)))throw new Fail(507,'storage_quota_reached');throw e;}
+ try{await env.PHOTOS.put(id,data,{httpMetadata:{contentType:mime}});}
+ catch(e){try{await env.PHOTOS.delete(id);await st(env,'DELETE FROM photos WHERE id=?',id).run();}catch{}throw e;}
+ return json({photo:{id,url:origin+'/api/admin/photos/'+id}},201);
+}
+async function media(env,id,member,headOnly){
+ const p=await st(env,'SELECT p.*,posts.status,posts.author_id FROM photos p LEFT JOIN post_photos l ON l.photo_id=p.id LEFT JOIN posts ON posts.id=l.post_id WHERE p.id=? AND p.pending_delete=0',id).first();
+ must(p&&(member?(member.role==='admin'||member.id===p.owner_id||member.id===p.author_id):p.status==='published'),404,'not_found');
+ const o=await (headOnly?env.PHOTOS.head(id):env.PHOTOS.get(id));must(o,404,'not_found');
+ return new Response(headOnly?null:o.body,{headers:{...headers,'Content-Type':p.mime,'Content-Length':String(o.size),'Cross-Origin-Resource-Policy':member?'same-origin':'cross-origin','Content-Security-Policy':"default-src 'none'; sandbox"}});
+}
+async function purge(env,ids){
+ if(!ids.length)return;
+ await env.PHOTOS.delete(ids);
+ await env.DB.batch(ids.map(id=>st(env,'DELETE FROM photos WHERE id=? AND pending_delete=1',id)));
+}
+async function deletePost(req,env,id,member){
+ must((await parseJson(req))?.confirm===true,400,'confirmation_required');
+ await ownsPost(env,id,member);
+ const [result]=await env.DB.batch([st(env,'UPDATE photos SET pending_delete=1 WHERE id IN (SELECT photo_id FROM post_photos WHERE post_id=?) RETURNING id',id),st(env,'DELETE FROM posts WHERE id=?',id)]);
+ try{await purge(env,result.results.map(p=>p.id));}catch{return json({ok:true,purgePending:true},202);}
+ return json({ok:true});
+}
+async function deletePhoto(env,id,member){
+ const p=await st(env,'SELECT owner_id FROM photos WHERE id=?',id).first();must(p&&(p.owner_id===member.id||member.role==='admin'),404,'not_found');
+ const r=await st(env,'UPDATE photos SET pending_delete=1 WHERE id=? AND NOT EXISTS(SELECT 1 FROM post_photos WHERE photo_id=?) RETURNING id',id,id).first();
+ must(r,409,'photo_in_use');
+ try{await purge(env,[id]);}catch{return json({ok:true,purgePending:true},202);}
+ return json({ok:true});
+}
+async function exportEntries(env){
+ const rows=await all(env,'SELECT * FROM posts ORDER BY created_at,id');
+ const photos=await all(env,picQuery+' ORDER BY l.post_id,l.position'),by=new Map(rows.map(r=>[r.id,[]])),files=[];
+ for(const p of photos){
+  if(!by.has(p.post_id)) continue;
+  const path='images/'+p.id+'.'+p.ext;
+  files.push({id:p.id,path,bytes:p.bytes,read:async()=>{const object=await env.PHOTOS.get(p.id);if(!object)throw Error('missing export photo');return object.body;}});
+  by.get(p.post_id).push({id:p.id,alt:p.alt,path,mime:p.mime,bytes:p.bytes});
+ }
+ const stamp=now();
+ const manifest={schemaVersion:1,exportedAt:stamp,posts:rows.map(r=>({...asPost(r,[],'',true),photos:by.get(r.id)}))};
+ return {stamp,manifest,files};
+}
+async function exportAll(env){
+ const {stamp,manifest,files}=await exportEntries(env),data=new TextEncoder().encode(JSON.stringify(manifest,null,2));
+ // Free Workers have limited subrequests and CPU per invocation. Larger exports
+ // use the same manifest and one protected request per photo, zipped by the client.
+ must(files.length<=35&&files.reduce((n,f)=>n+f.bytes,0)<=2000000,413,'export_use_browser');
+ return new Response(zipStream([{path:'posts.json',bytes:data.length,read:async()=>[data]},...files]),{headers:{...headers,'Content-Type':'application/zip','Content-Disposition':'attachment; filename="neg-posts-'+stamp.slice(0,10)+'.zip"'}});
+}
+const read=m=>m==='GET'||m==='HEAD';
+async function serve(req,env,ctx){
+ const u=new URL(req.url),path=u.pathname,method=req.method;
+ if(path==='/api/posts'&&method==='GET'){
+  const section=u.searchParams.get('section');must(sections.includes(section),400,'invalid_section');
+  const offsetParam=u.searchParams.get('offset')||'0';must(/^\d{1,6}$/.test(offsetParam),400,'invalid_offset');
+  const rows=await all(env,"SELECT * FROM posts WHERE section=? AND status='published' ORDER BY published_at DESC,id DESC LIMIT 26 OFFSET ?",section,Number(offsetParam));
+  return json({posts:await withPics(env,rows.slice(0,25),u.origin,false),nextOffset:rows.length===26?Number(offsetParam)+25:null});
+ }
+ const pubPhoto=path.match(/^\/media\/([^/]+)$/);
+ if(pubPhoto&&idOK(pubPhoto[1])&&read(method))return media(env,pubPhoto[1],null,method==='HEAD');
+ if(String(env.FEED_ONLY)==='1')throw new Fail(404,'not_found');
+ const panel=path==='/admin'||path.startsWith('/admin/'),api=path.startsWith('/api/admin/');
+ must(panel||api,404,'not_found');
+ const member=await verifyMember(req,env,ctx);must(member,403,'forbidden');
+ if(panel){
+  must(read(method)&&env.ASSETS,404,'not_found');
+  if(path==='/admin')return Response.redirect(new URL('/admin/',u),302);
+  const asset=await env.ASSETS.fetch(req),h=new Headers(asset.headers);
+  for(const [k,v] of Object.entries(headers))h.set(k,v);
+  h.set('X-Frame-Options','DENY');h.set('Referrer-Policy','no-referrer');
+  return new Response(asset.body,{status:asset.status,headers:h});
+ }
+ if(!read(method))must(req.headers.get('Origin')===u.origin,403,'invalid_origin');
+ if(path==='/api/admin/me'&&method==='GET')return json({member});
+ if(path==='/api/admin/posts'){
+  if(method==='POST')return savePost(req,env,member,null,u.origin);
+  if(method==='GET'){
+   const offsetParam=u.searchParams.get('offset')||'0';must(/^\d{1,6}$/.test(offsetParam),400,'invalid_offset');
+   const offset=Number(offsetParam);
+   const rows=member.role==='admin'?await all(env,'SELECT * FROM posts ORDER BY updated_at DESC,id DESC LIMIT 101 OFFSET ?',offset):await all(env,'SELECT * FROM posts WHERE author_id=? ORDER BY updated_at DESC,id DESC LIMIT 101 OFFSET ?',member.id,offset);
+   return json({posts:await withPics(env,rows.slice(0,100),u.origin,true),nextOffset:rows.length===101?offset+100:null});
+  }
+ }
+ const post=path.match(/^\/api\/admin\/posts\/([^/]+)$/);
+ if(post&&idOK(post[1])){
+  if(method==='PUT')return savePost(req,env,member,post[1],u.origin);
+  if(method==='DELETE')return deletePost(req,env,post[1],member);
+ }
+ if(path==='/api/admin/photos'&&method==='POST')return upload(req,env,member,u.origin);
+ const photo=path.match(/^\/api\/admin\/photos\/([^/]+)$/);
+ if(photo&&idOK(photo[1])){
+  if(read(method))return media(env,photo[1],member,method==='HEAD');
+  if(method==='DELETE')return deletePhoto(env,photo[1],member);
+ }
+ if(path==='/api/admin/usage'&&method==='GET'){
+  const q=await st(env,'SELECT bytes FROM storage_quota WHERE id=1').first();
+  return json({bytes:q?.bytes||0,warningBytes:2500000000,limitBytes:3000000000});
+ }
+ if((path==='/api/admin/export'||path==='/api/admin/export-manifest')&&method==='GET'){
+  must(member.role==='admin',403,'forbidden');
+  if(path.endsWith('-manifest'))return json((await exportEntries(env)).manifest);
+  return exportAll(env);
+ }
+ throw new Fail(404,'not_found');
+}
+const worker = {async fetch(req,env,ctx){
+ const u=new URL(req.url),pub=u.pathname==='/api/posts'||u.pathname.startsWith('/media/');let out;
+ try{out=await serve(req,env,ctx);}catch(e){out=e instanceof Fail?json({error:e.message},e.status):json({error:'server_error'},500);if(!(e instanceof Fail))console.error(e);}
+ if(!pub)return out;
+ const h=new Headers(out.headers);h.set('Vary','Origin');
+ const allowed=env.PUBLIC_ORIGIN||'https://watermelon-2026.github.io';
+ if(req.headers.get('Origin')===allowed)h.set('Access-Control-Allow-Origin',allowed);
+ return new Response(out.body,{status:out.status,headers:h});
+}};
+export default {fetch(req,env){return worker.fetch(req,{DB:env.DB,PHOTOS:env.PHOTOS,FEED_ONLY:'1',PUBLIC_ORIGIN:'https://watermelon-2026.github.io'});}};

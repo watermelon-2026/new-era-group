@@ -30,6 +30,7 @@
   <div class="heading"><h2 id="editor-title">新帖子</h2><span class="status-chip" id="current-status">未保存</span></div>
   <form id="post-form" novalidate>
     <div class="form-row" id="form-context"><label id="section-label">栏目<select id="section" required><option value="events">线下活动</option><option value="bonds">NEG 的羁绊</option></select></label><label id="date-label">活动日期 <small>可选</small><input type="date" id="event-date"></label></div>
+    <label id="bond-label" hidden>羁绊组合 <small>可选</small><select id="bond-mask"><option value="">不添加组合标签</option><optgroup label="两人羁绊"><option value="3">超·妍</option><option value="5">超·宁</option><option value="9">超·韬</option><option value="6">妍·宁</option><option value="10">妍·韬</option><option value="12">宁·韬</option></optgroup><optgroup label="三人羁绊"><option value="7">超·妍·宁</option><option value="11">超·妍·韬</option><option value="13">超·宁·韬</option><option value="14">妍·宁·韬</option></optgroup><optgroup label="四人羁绊"><option value="15">NEG（四人）</option></optgroup></select></label>
     <label>标题<input type="text" id="title" maxlength="120" required placeholder="给这条动态起个名字"></label>
     <label>正文<textarea id="body" maxlength="5000" rows="8" required placeholder="写下发生了什么，或者你想留住的片段。"></textarea></label>
     <fieldset id="photo-field"><legend>照片</legend>

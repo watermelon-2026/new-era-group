@@ -4,7 +4,8 @@ const sectionParam = new URLSearchParams(location.search).get('section');
 const fixedSection = sectionParam === 'events' || sectionParam === 'bonds' ? sectionParam : '';
 const MAX_PHOTOS = 8;
 const TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const fields = ['section','event-date','title','body'];
+const fields = ['section','event-date','title','body','bond-mask'];
+const bondLabels={3:'超·妍',5:'超·宁',9:'超·韬',6:'妍·宁',10:'妍·韬',12:'宁·韬',7:'超·妍·宁',11:'超·妍·韬',13:'超·宁·韬',14:'妍·宁·韬',15:'NEG（四人）'};
 let member, posts = [], post = null, photos = [], busy = false, dirty = false;
 
 function node(tag, text, classes) {
@@ -57,7 +58,7 @@ function list() {
     const li = node('li'), b = node('button');
     b.type = 'button';
     if (p.id === post?.id) b.setAttribute('aria-current','true');
-    b.append(node('span',p.title || '未命名帖子','post-title'),node('span',[label[p.section],label[p.status],p.author?.name,dateText(p.updatedAt)].filter(Boolean).join(' · '),'post-meta'));
+    b.append(node('span',p.title || '未命名帖子','post-title'),node('span',[label[p.section],bondLabels[p.bondMask],label[p.status],p.author?.name,dateText(p.updatedAt)].filter(Boolean).join(' · '),'post-meta'));
     b.disabled = busy;
     b.addEventListener('click', () => switchTo(p));
     li.append(b);
@@ -90,6 +91,7 @@ function renderPhotos() {
 }
 function syncControls() {
   $('date-label').hidden = $('section').value !== 'events';
+  $('bond-label').hidden = $('section').value !== 'bonds';
   $('form-context').hidden = fixedSection === 'bonds';
   $('current-status').textContent = post ? label[post.status] || post.status : '未保存';
   $('withdraw').hidden = post?.status !== 'published';
@@ -108,6 +110,7 @@ function setPost(p, focus = false) {
   photos = p?.photos?.map(({id,alt}) => ({id,alt})) || [];
   $('section').value = fixedSection || p?.section || ($('filter-section').value !== 'all' ? $('filter-section').value : 'events');
   $('event-date').value = p?.eventDate?.slice(0,10) || '';
+  $('bond-mask').value = bondLabels[p?.bondMask] ? String(p.bondMask) : '';
   $('title').value = p?.title || '';
   $('body').value = p?.body || '';
   $('editor-title').textContent = p ? '编辑帖子' : '新帖子';
@@ -130,7 +133,7 @@ $('photo-input').addEventListener('change',event => {
   renderPhotos();
 });
 function draftInput(targetStatus) {
-  return { section:$('section').value, title:$('title').value.trim(), body:$('body').value.trim(), eventDate:$('section').value==='events' ? $('event-date').value || null : null, status:targetStatus };
+  return { section:$('section').value, title:$('title').value.trim(), body:$('body').value.trim(), eventDate:$('section').value==='events' ? $('event-date').value || null : null, bondMask:$('section').value==='bonds' && $('bond-mask').value ? Number($('bond-mask').value) : null, status:targetStatus };
 }
 async function optimized(file) {
   if (file.size <= 900 * 1024) return file;
@@ -159,7 +162,7 @@ function validate(input) {
 function setBusy(value) { busy=value; $('post-form').setAttribute('aria-busy',String(busy)); syncControls(); list(); renderPhotos(); }
 async function persist(targetStatus, previousOnly = false) {
   if (busy) return;
-  const input = previousOnly && post ? {section:post.section,title:post.title,body:post.body,eventDate:post.eventDate||null,status:targetStatus} : draftInput(targetStatus);
+  const input = previousOnly && post ? {section:post.section,title:post.title,body:post.body,eventDate:post.eventDate||null,bondMask:post.bondMask??null,status:targetStatus} : draftInput(targetStatus);
   if (!validate(input)) return;
   if (targetStatus==='published' && post?.status!=='published' && !confirm('发布后会出现在官网，确认发布？')) return;
   if (targetStatus==='withdrawn' && !confirm('撤回后访客将看不到这条帖子，仍可重新编辑和发布。确定撤回？')) return;
@@ -210,7 +213,7 @@ $('delete').addEventListener('click',async()=>{
 });
 $('preview').addEventListener('click',()=>{
   const input=draftInput('draft'), article=$('preview-content');
-  article.replaceChildren(node('p',[label[input.section],post?.author?.name || member.name,dateText(input.eventDate)].filter(Boolean).join(' · '),'preview-meta'),node('h2',input.title || '未填写标题'),node('div',input.body,'body'));
+  article.replaceChildren(node('p',[label[input.section],bondLabels[input.bondMask],post?.author?.name || member.name,dateText(input.eventDate)].filter(Boolean).join(' · '),'preview-meta'),node('h2',input.title || '未填写标题'),node('div',input.body,'body'));
   for(const photo of photos) {
     const path=photo.local||mediaPath(photo.id);
     if(!path)continue;

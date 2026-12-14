@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS posts (
  id TEXT PRIMARY KEY, section TEXT NOT NULL CHECK(section IN ('events','bonds')), title TEXT NOT NULL, body TEXT NOT NULL,
  event_date TEXT, status TEXT NOT NULL CHECK(status IN ('draft','published','withdrawn')), author_id TEXT NOT NULL, author_name TEXT NOT NULL,
- created_at TEXT NOT NULL, updated_at TEXT NOT NULL, published_at TEXT
+ created_at TEXT NOT NULL, updated_at TEXT NOT NULL, published_at TEXT, bond_mask INTEGER CHECK (bond_mask IS NULL OR (section='bonds' AND bond_mask IN (3,5,9,6,10,12,7,11,13,14,15)))
 );
 CREATE INDEX IF NOT EXISTS posts_section_status ON posts(section,status,published_at DESC,id DESC);
 CREATE INDEX IF NOT EXISTS posts_author_updated ON posts(author_id,updated_at DESC);

@@ -2,6 +2,7 @@ import {verifyMember} from './auth.js';
 import {zipStream} from './zip.js';
 
 const sections=['events','bonds'], statuses=['draft','published','withdrawn'];
+const bondMasks=new Set([3, 5, 9, 6, 10, 12, 7, 11, 13, 14, 15]);
 const idOK=id=>typeof id==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id);
 const now=()=>new Date().toISOString(), byteLimit=4*1024*1024;
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
@@ -34,10 +35,12 @@ function clean(data){
  must(Array.isArray(data.photos)&&data.photos.length<=9,400,'too_many_photos');
  must(data.status!=='published'||(title&&(body||data.photos.length)),400,'missing_content');
  const ids=new Set(),photos=data.photos.map(p=>{must(p&&idOK(p.id)&&!ids.has(p.id)&&typeof p.alt==='string'&&p.alt.length<=180,400,'invalid_photo');ids.add(p.id);return {id:p.id,alt:p.alt.trim()};});
- return {section:data.section,status:data.status,title,body,eventDate,photos};
+ const bondMask=data.bondMask??null;
+ must(bondMask===null||(data.section==='bonds'&&bondMasks.has(bondMask)),400,'invalid_bond');
+ return {section:data.section,status:data.status,title,body,eventDate,photos,bondMask};
 }
 function asPost(row,photos,origin,isPrivate){
- return {id:row.id,section:row.section,title:row.title,body:row.body,eventDate:row.event_date,status:row.status,createdAt:row.created_at,publishedAt:row.published_at,updatedAt:row.updated_at,author:{id:row.author_id,name:row.author_name},photos:photos.map(p=>({id:p.id,alt:p.alt,url:origin+(isPrivate?'/api/admin/photos/':'/media/')+p.id}))};
+ return {id:row.id,section:row.section,title:row.title,body:row.body,eventDate:row.event_date,bondMask:row.bond_mask??null,status:row.status,createdAt:row.created_at,publishedAt:row.published_at,updatedAt:row.updated_at,author:{id:row.author_id,name:row.author_name},photos:photos.map(p=>({id:p.id,alt:p.alt,url:origin+(isPrivate?'/api/admin/photos/':'/media/')+p.id}))};
 }
 const picQuery='SELECT l.post_id,p.id,p.ext,p.mime,p.bytes,l.alt FROM post_photos l JOIN photos p ON p.id=l.photo_id WHERE p.pending_delete=0';
 const pictures=(env,id)=>all(env,picQuery+' AND l.post_id=? ORDER BY l.position',id);
@@ -54,14 +57,15 @@ async function ownsPost(env,id,member){
  must(row,404,'not_found');must(member.role==='admin'||row.author_id===member.id,403,'forbidden');return row;
 }
 async function savePost(req,env,member,id,origin){
- const post=clean(await parseJson(req)),prev=id?await ownsPost(env,id,member):null,stamp=now();id=id||crypto.randomUUID();
+ const data=await parseJson(req),post=clean(data),prev=id?await ownsPost(env,id,member):null,stamp=now();id=id||crypto.randomUUID();
+ const bondMask=post.section==='bonds'?(Object.hasOwn(data,'bondMask')?post.bondMask:prev?.bond_mask??null):null;
  const when=post.status==='published'?(prev?.status==='published'?prev.published_at:stamp):(prev?.published_at||null);
  for(const p of post.photos){
   const x=await st(env,'SELECT p.owner_id,p.pending_delete,l.post_id FROM photos p LEFT JOIN post_photos l ON l.photo_id=p.id WHERE p.id=?',p.id).first();
   must(x&&!x.pending_delete&&(!x.post_id||x.post_id===id)&&(member.role==='admin'||x.owner_id===member.id||x.post_id===id),400,'photo_not_available');
  }
- const insert=st(env,'INSERT INTO posts (id,section,title,body,event_date,status,author_id,author_name,created_at,updated_at,published_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)',id,post.section,post.title,post.body,post.eventDate,post.status,member.id,member.name,stamp,stamp,when);
- const update=st(env,'UPDATE posts SET section=?,title=?,body=?,event_date=?,status=?,updated_at=?,published_at=? WHERE id=?',post.section,post.title,post.body,post.eventDate,post.status,stamp,when,id);
+ const insert=st(env,'INSERT INTO posts (id,section,title,body,event_date,status,author_id,author_name,created_at,updated_at,published_at,bond_mask) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',id,post.section,post.title,post.body,post.eventDate,post.status,member.id,member.name,stamp,stamp,when,bondMask);
+ const update=st(env,'UPDATE posts SET section=?,title=?,body=?,event_date=?,status=?,updated_at=?,published_at=?,bond_mask=? WHERE id=?',post.section,post.title,post.body,post.eventDate,post.status,stamp,when,bondMask,id);
  const retained=post.photos.map(p=>p.id);
  const remove=st(env,'UPDATE photos SET pending_delete=1 WHERE id IN (SELECT photo_id FROM post_photos WHERE post_id=?)'+(retained.length?' AND id NOT IN ('+retained.map(()=>'?').join(',')+')':'')+' RETURNING id',id,...retained);
  let removed;
