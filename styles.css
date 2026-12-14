@@ -579,7 +579,7 @@ main:has(.content-page:not([hidden])){padding-top:80px}
 #home-screen .carousel-stage::before,#home-screen .carousel-stage::after{content:"";position:absolute;inset:0 0 auto;height:140px;z-index:2;pointer-events:none;background:linear-gradient(to bottom,#0009,transparent);}
 #home-screen .carousel-stage::after{inset:auto 0 0;height:80px;background:linear-gradient(to top,#000b,#0005 52%,transparent);}
 #home-screen .carousel-slide{background-position:center;background-size:cover;background-repeat:no-repeat;transition:opacity 1s ease;}
-#home-screen .slide-leaf{background-image:url("assets/cover/banner1.webp")}
+#home-screen .slide-leaf{background-image:url("assets/cover/neg-home-hotpot-20261214.webp")}
 #home-screen .slide-amber{background-image:url("assets/cover/banner2.webp")}
 #home-screen .slide-lilac{background-image:url("assets/cover/banner3.webp")}
 #home-screen .slide-rose{background-image:url("assets/cover/banner4.webp")}
