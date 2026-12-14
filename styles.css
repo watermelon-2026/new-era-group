@@ -911,7 +911,8 @@ main:has(.content-page:not([hidden])){padding-top:80px}
   letter-spacing:-.02em;
 }
 .bonds-title-mark { margin-inline-start:0; letter-spacing:-.055em; }
-:is(.bonds-intro > p,.journey-copy > p,.neg-founded-date) {
+:is(.bonds-intro > p,.journey-copy > p,.neg-founded-date),
+#contact-info .neg-contact-note {
   font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
 }
 .journey-copy > p strong { font-weight:700; }
@@ -1098,5 +1099,5 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
 
 #home-screen .carousel-slide.slide-teal { background-size: contain; }
 
-#contact-info .neg-contact-note { margin-block-start: clamp(1.8rem, 5vw, 3.25rem); text-align: center; color: var(--ink); font-size: clamp(11px, 3.65vw, 17px); line-height: 1.9; }
+#contact-info .neg-contact-note { margin-block-start: clamp(1.8rem, 5vw, 3.25rem); text-align: center; color: var(--ink); font-size: clamp(10px, 3.25vw, 17px); font-weight: 500; line-height: 2; }
 #contact-info .neg-contact-note p { margin: 0; white-space: nowrap; }
