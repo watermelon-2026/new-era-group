@@ -226,3 +226,22 @@
   #page-bonds .neg-bond-group h3 { font-size:14px; }
   #page-bonds .neg-bond-tags .neg-bond-tag { min-height:32px; padding-inline:10px; }
 }
+
+/* Keep the desktop reading scale consistent across the sidebar and the feed. */
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  #page-bonds .bonds-intro > p { font-size:17px; line-height:1.58; }
+  #page-bonds .neg-bond-figure {
+    width:min(100%,max(265px,calc(100dvh - 350px)));
+    max-width:600px;
+  }
+  #page-bonds .neg-wave-name { font-size:15px; line-height:1.35; font-weight:650; }
+  #page-bonds .neg-bond-groups { grid-template-columns:minmax(0,1fr); gap:12px; }
+  #page-bonds .neg-bond-group h3 { font-size:16px; margin-bottom:7px; }
+  #page-bonds .neg-bond-count { font-size:13px; min-width:21px; height:21px; }
+  #page-bonds .neg-bond-tags { gap:6px; }
+  #page-bonds .neg-bond-tags .neg-bond-tag { font-size:15px; min-height:34px; }
+  #page-bonds .neg-bond-waterfall .neg-post-pin { font-size:13px; }
+  #page-bonds .neg-bond-waterfall .neg-post h3 { font-size:20px; line-height:1.4; }
+  #page-bonds .neg-bond-waterfall .neg-post-meta { font-size:14px; line-height:1.55; }
+  #page-bonds .neg-bond-waterfall .neg-post-body { font-size:17px; line-height:1.6; }
+}
