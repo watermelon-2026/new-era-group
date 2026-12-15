@@ -1164,6 +1164,8 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
 }
 
 .neg-events-side { display:contents; }
+#page-edu .neg-events-publish-desktop { display:none; }
+#page-edu .neg-events-heading-row { display:block; }
 @media (min-width: 901px) and (hover: hover) and (pointer: fine) {
   /* Resize the photo viewport first, then crop vertically as needed to fill it. */
   #home-screen #home-carousel:not([data-slide="0"]) .carousel-stage {
@@ -1196,7 +1198,11 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
     font-family:Inter,"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
   }
   #page-edu .neg-events-side .page-heading { margin:0 0 24px; }
-  #page-edu #events-heading { font:750 28px/1.25 Inter,"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif; }
+  #page-edu .neg-events-heading-row { display:flex; }
+  #page-edu .neg-events-publish-desktop:not([hidden]) { display:inline-flex; margin-inline-start:auto; }
+  #page-edu .neg-events-publish-mobile { display:none; }
+  #page-edu .neg-events-recap-head { min-height:clamp(50px,5vw,58px); }
+  #page-edu #events-heading { color:var(--accent); font:750 28px/1.25 Inter,"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif; }
   #page-edu .neg-events-recap-head { margin-bottom:16px; }
   #page-edu .neg-events-recap-head h2,#page-edu .neg-events-recap h2 { font-size:24px; }
   #page-edu .neg-feed { max-width:none; }
