@@ -1162,3 +1162,28 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
     padding-block:2px;
   }
 }
+
+/* Keep the full group photo sharp; fill otherwise empty desktop edges from the same frame. */
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  #home-screen .carousel-slide:is(.slide-leaf,.slide-forest,.slide-teal,.slide-sea-day,.slide-sea-night) {
+    overflow:hidden;
+  }
+  #home-screen .carousel-slide:is(.slide-leaf,.slide-forest,.slide-teal,.slide-sea-day,.slide-sea-night)::before,
+  #home-screen .carousel-slide:is(.slide-leaf,.slide-forest,.slide-teal,.slide-sea-day,.slide-sea-night)::after {
+    content:"";
+    position:absolute;
+    background-image:inherit;
+    background-position:inherit;
+    background-repeat:no-repeat;
+    pointer-events:none;
+  }
+  #home-screen .carousel-slide:is(.slide-leaf,.slide-forest,.slide-teal,.slide-sea-day,.slide-sea-night)::before {
+    inset:-42px;
+    background-size:cover;
+    filter:blur(20px) brightness(.9);
+  }
+  #home-screen .carousel-slide:is(.slide-leaf,.slide-forest,.slide-teal,.slide-sea-day,.slide-sea-night)::after {
+    inset:0;
+    background-size:contain;
+  }
+}
