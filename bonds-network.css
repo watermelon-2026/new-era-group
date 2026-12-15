@@ -110,3 +110,52 @@
     width:100%;max-width:none;margin:0;
   }
 }
+
+/* Match the desktop feed breakpoint. Keep the intro, graph and groups in DOM order. */
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  #page-bonds:not([hidden]) {
+    display:grid;
+    grid-template-columns:clamp(235px,19vw,318px) minmax(0,1fr);
+    align-items:start;
+    gap:clamp(22px,2.4vw,40px);
+    width:min(calc(100% - 2 * clamp(20px,3vw,56px)),1630px);
+    padding-top:clamp(22px,2.2vw,36px);
+  }
+  #page-bonds .bonds-panel {
+    position:sticky;
+    top:100px;
+    max-height:calc(100dvh - 120px);
+    overflow:auto;
+    scrollbar-width:thin;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:0;
+    border-radius:0;
+    border-inline-end:1px solid #e3e5e3;
+    padding:0 clamp(14px,1.5vw,26px) 12px 0;
+    font-family:Inter,"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  }
+  #page-bonds .bonds-intro { gap:10px; margin:0; align-self:stretch; }
+  #page-bonds .bonds-title, #page-bonds .bonds-title-mark {
+    font:750 28px/1.25 Inter,"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+    letter-spacing:-.035em;
+  }
+  #page-bonds .bonds-title { gap:.24em; white-space:normal; flex-wrap:wrap; }
+  #page-bonds .bonds-intro > p { font-size:14px; line-height:1.7; text-wrap:pretty; }
+  #page-bonds .bonds-intro .section-publish { font-size:13px; font-weight:600; }
+  #page-bonds .bonds-intro .section-publish-icon { inline-size:32px; block-size:32px; }
+  #page-bonds .bonds-intro .section-publish-icon svg { width:17px; height:17px; }
+  #page-bonds .neg-bond-figure { margin:10px auto 11px; max-width:290px; }
+  #page-bonds .neg-bond-logo { width:34%; }
+  #page-bonds .neg-wave-name { font-size:11px; }
+  #page-bonds .neg-bond-route path { stroke-width:1.35; }
+  #page-bonds .neg-bond-highlight path { stroke-width:2.35; }
+  #page-bonds .neg-bond-filter { align-self:stretch; border-top:1px solid #e3e5e3; padding-top:13px; }
+  #page-bonds .neg-bond-groups { gap:12px; }
+  #page-bonds .neg-bond-group h3 { font-size:13px; margin:0 0 6px; }
+  #page-bonds .neg-bond-count { min-width:18px; height:18px; font-size:11px; }
+  #page-bonds .neg-bond-tags { gap:5px; }
+  #page-bonds .neg-bond-tags .neg-bond-tag { min-height:29px; padding:3px 8px; font-size:13px; font-weight:550; }
+  #page-bonds .neg-feed-bonds { width:100%; min-width:0; max-width:none; margin:0; }
+}
