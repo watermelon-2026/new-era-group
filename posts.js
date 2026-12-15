@@ -91,7 +91,17 @@ function openPhoto(photos,index,trigger) {
   if(!dialog.open)dialog.showModal();
   close.focus({preventScroll:true});
 }
-function card(post) {
+function desktopPhotoRows(count) {
+  const sizes=[];
+  while(count>4) {
+    sizes.push(3);
+    count-=3;
+  }
+  if(count===4) sizes.push(2,2);
+  else if(count) sizes.push(count);
+  return sizes;
+}
+function card(post, alignedPhotos=false) {
   const article = node('article','neg-post');
   article.append(node('h3','',post.title));
   const meta = node('div','neg-post-meta');
@@ -117,12 +127,31 @@ function card(post) {
     if (url.origin !== host || !/^\/media\/[a-f0-9-]+$/.test(url.pathname) || url.search || url.hash) continue;
     photos.push({url:url.href,alt:typeof photo.alt==='string'?photo.alt:''});
   }
+  const rows=alignedPhotos && photos.length>1 ? desktopPhotoRows(photos.length) : [];
+  let row=null;
+  let remaining=0;
   for(const [index,photo] of photos.entries()) {
+    if(rows.length && remaining===0) {
+      row=node('div','neg-bond-photo-row');
+      remaining=rows.shift();
+      gallery.append(row);
+    }
+    if(row) remaining--;
     const a = node('a');
     a.href = photo.url; a.target = '_blank'; a.rel = 'noopener';
     a.setAttribute('aria-label',photo.alt?t('photo')+': '+photo.alt:t('photo'));
     const img = node('img'); img.src=photo.url;img.alt=photo.alt;
-    img.loading='lazy';img.decoding='async';a.append(img);gallery.append(a);
+    img.loading='lazy';img.decoding='async';a.append(img);
+    if(row) {
+      const syncRatio=()=>{
+        if(img.naturalWidth>0 && img.naturalHeight>0) {
+          a.style.setProperty('--neg-photo-ratio',String(img.naturalWidth/img.naturalHeight));
+        }
+      };
+      img.addEventListener('load',syncRatio,{once:true});
+      if(img.complete) syncRatio();
+    }
+    (row||gallery).append(a);
     a.addEventListener('click',event=>{
       if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||typeof globalThis.HTMLDialogElement?.prototype.showModal!=='function')return;
       event.preventDefault();openPhoto(photos,index,a);
@@ -184,12 +213,12 @@ function render(feed) {
     const list=node('div','neg-bond-waterfall');
     const posts=feed.posts.filter(p=>p.id!==pinned?.id);
     if(pinned) {
-      const article=card(pinned);
+      const article=card(pinned,true);
       article.classList.add('neg-post-pinned');
       article.prepend(node('span','neg-post-pin',lang()==='zh'?'置顶':'Pinned'));
       list.append(article);
     }
-    for(const post of posts.slice(0,feed.limit)) list.append(card(post));
+    for(const post of posts.slice(0,feed.limit)) list.append(card(post,true));
     group.append(list);
     if(posts.length>feed.limit) {
       const more=node('button','neg-feed-more',t('more'));

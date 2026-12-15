@@ -115,7 +115,7 @@
 @media (min-width: 901px) and (hover: hover) and (pointer: fine) {
   #page-bonds:not([hidden]) {
     display:grid;
-    grid-template-columns:clamp(235px,19vw,318px) minmax(0,1fr);
+    grid-template-columns:minmax(0,2fr) minmax(0,3fr);
     align-items:start;
     gap:clamp(22px,2.4vw,40px);
     width:calc(100% - 2 * clamp(20px,2vw,40px));
@@ -146,7 +146,7 @@
   #page-bonds .bonds-intro .section-publish { font-size:13px; font-weight:600; }
   #page-bonds .bonds-intro .section-publish-icon { inline-size:32px; block-size:32px; }
   #page-bonds .bonds-intro .section-publish-icon svg { width:17px; height:17px; }
-  #page-bonds .neg-bond-figure { margin:10px auto 11px; max-width:290px; }
+  #page-bonds .neg-bond-figure { margin:10px auto 11px; max-width:370px; }
   #page-bonds .neg-bond-logo { width:34%; }
   #page-bonds .neg-wave-name { font-size:11px; }
   #page-bonds .neg-bond-route path { stroke-width:1.35; }
@@ -160,21 +160,31 @@
   #page-bonds .neg-feed-bonds { width:100%; min-width:0; max-width:none; margin:0; }
 }
 
-/* In the desktop waterfall only, a photo set has one consistent thumbnail size. */
+/* Fill each post's column without cropping. Photo rows share an edge-to-edge height. */
 @media (min-width: 901px) and (hover: hover) and (pointer: fine) {
-  #page-bonds .neg-bond-waterfall .neg-post-gallery:has(> a:nth-child(2)) {
-    grid-template-columns:repeat(2,minmax(0,1fr));
+  #page-bonds .neg-bond-waterfall .neg-post-gallery > a:only-child img {
+    width:100%;
+    height:auto;
+    max-height:none;
+    aspect-ratio:auto;
   }
-  #page-bonds .neg-bond-waterfall .neg-post-gallery:has(> a:nth-child(3):last-child, > a:nth-child(5)) {
-    grid-template-columns:repeat(3,minmax(0,1fr));
+  #page-bonds .neg-bond-waterfall .neg-bond-photo-row {
+    grid-column:1 / -1;
+    display:flex;
+    align-items:flex-start;
+    gap:6px;
+    min-width:0;
   }
-  #page-bonds .neg-bond-waterfall .neg-post-gallery > a:not(:only-child) {
-    grid-column:auto;
+  #page-bonds .neg-bond-waterfall .neg-bond-photo-row > a {
+    flex-grow:var(--neg-photo-ratio,1);
+    flex-shrink:1;
+    flex-basis:0;
+    min-width:0;
+    aspect-ratio:var(--neg-photo-ratio,1);
     position:relative;
-    aspect-ratio:1;
     background:#f5f6f5;
   }
-  #page-bonds .neg-bond-waterfall .neg-post-gallery > a:not(:only-child) img {
+  #page-bonds .neg-bond-waterfall .neg-bond-photo-row img {
     position:absolute;
     inset:0;
     width:100%;
