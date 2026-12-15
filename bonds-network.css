@@ -246,30 +246,40 @@
   #page-bonds .neg-bond-waterfall .neg-post-body { font-size:17px; line-height:1.6; }
 }
 
-/* Use the whole filter width on desktop; keep all three groups distinct. */
+/* Three distinct group rows with natural-width, horizontally wrapping tags. */
 @media (min-width: 901px) and (hover: hover) and (pointer: fine) {
   #page-bonds .neg-bond-filter { container:bond-filters / inline-size; }
   #page-bonds .neg-bond-groups {
     width:100%;
     grid-template-columns:minmax(0,1fr);
-    align-items:start;
     gap:12px;
   }
-  #page-bonds .neg-bond-group h3 { flex-wrap:wrap; gap:4px; }
+  #page-bonds .neg-bond-group { min-width:0; }
+  #page-bonds .neg-bond-group h3 {
+    font-size:15px;
+    gap:5px;
+    margin:0 0 6px;
+  }
+  #page-bonds .neg-bond-count { flex:none; }
   #page-bonds .neg-bond-tags {
-    display:grid;
-    grid-template-columns:repeat(var(--bond-tag-columns,1),minmax(0,1fr));
+    display:flex;
+    flex-flow:row wrap;
+    align-items:center;
     gap:6px;
+    min-width:0;
   }
-  #page-bonds .neg-bond-group[data-size="2"] { --bond-tag-columns:3; }
-  #page-bonds .neg-bond-group[data-size="3"] { --bond-tag-columns:2; }
   #page-bonds .neg-bond-tags .neg-bond-tag {
-    min-width:0; min-height:32px; padding-inline:7px; text-align:center;
+    min-height:32px;
+    padding-inline:9px;
+    white-space:nowrap;
   }
-  @container bond-filters (min-width:465px) {
-    #page-bonds .neg-bond-groups {
-      grid-template-columns:minmax(0,3fr) minmax(0,2fr) minmax(0,1fr);
-      gap:12px;
+  @container bond-filters (min-width:410px) {
+    #page-bonds .neg-bond-group {
+      display:grid;
+      grid-template-columns:106px minmax(0,1fr);
+      align-items:start;
+      column-gap:12px;
     }
+    #page-bonds .neg-bond-group h3 { min-height:32px; margin:0; }
   }
 }
