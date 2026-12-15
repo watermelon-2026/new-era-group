@@ -149,6 +149,8 @@ if(host && bondFeed && bondsPanel) bondsPanel.addEventListener('click',event=>{
   const option=event.target.closest('button[data-bond-filter]');
   if(option) filterBonds(Number(option.dataset.bondFilter));
 });
+const desktopBonds = matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)');
+desktopBonds.addEventListener('change',()=>{ if(bondFeed) render(bondFeed); });
 const recapTitle = document.getElementById('events-recap-heading');
 const recapList = document.getElementById('events-recap-list');
 function render(feed) {
@@ -176,6 +178,38 @@ function render(feed) {
     retry.addEventListener('click',()=>void load(feed)); statusPane.append(retry); return;
   }
   const pinned=feed.pinned;
+  if(feed.key==='bonds' && desktopBonds.matches && (pinned || feed.posts.length)) {
+    const group=node('section','neg-bond-desk');
+    group.append(node('h2','',t('bonds')));
+    const list=node('div','neg-bond-waterfall');
+    const posts=feed.posts.filter(p=>p.id!==pinned?.id);
+    if(pinned) {
+      const article=card(pinned);
+      article.classList.add('neg-post-pinned');
+      article.prepend(node('span','neg-post-pin',lang()==='zh'?'置顶':'Pinned'));
+      list.append(article);
+    }
+    for(const post of posts.slice(0,feed.limit)) list.append(card(post));
+    group.append(list);
+    if(posts.length>feed.limit) {
+      const more=node('button','neg-feed-more',t('more'));
+      more.type='button';
+      more.addEventListener('click',()=>{
+        feed.limit+=8;
+        render(feed);
+        pane.querySelector('.neg-bond-desk .neg-feed-more')?.focus({preventScroll:true});
+      });
+      group.append(more);
+    }
+    pane.append(group);
+    if(Number.isInteger(feed.nextOffset)) {
+      const more=node('button','neg-feed-more',t('more'));
+      more.type='button';
+      more.addEventListener('click',()=>void load(feed,feed.nextOffset));
+      pane.append(more);
+    }
+    return;
+  }
   if(pinned) {
     const group=node('section','neg-feed-pinned');
     const article=card(pinned);

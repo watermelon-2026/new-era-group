@@ -1130,3 +1130,27 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
 
 .neg-feed-pinned { margin-block: 0 1.1rem; }
 .neg-post-pin { display:inline-flex; margin-block-end:.4rem; padding:.15em .55em; border:1px solid currentColor; border-radius:99px; color:#276444; font-size:.8rem; font-weight:700; }
+
+/* Desktop-only card feed for NEG Bonds, aligned to Figure Atlas typography. */
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  #page-bonds .neg-feed-bonds { max-width: 1320px; margin-top: clamp(38px,5vw,76px); }
+  .neg-bond-desk { font-family: Inter,"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif; }
+  .neg-bond-desk h2 { margin-bottom: 20px; font-size: 24px; line-height: 1.3; letter-spacing: -.025em; }
+  .neg-bond-waterfall { columns: 2; column-gap: 24px; }
+  .neg-bond-waterfall .neg-post {
+    display: inline-flex; flex-direction: column; align-items: stretch; vertical-align: top;
+    width: 100%; break-inside: avoid; margin: 0 0 22px; padding: 0 0 17px; border-bottom: 1px solid #e3e5e3;
+  }
+  .neg-bond-waterfall .neg-post-gallery { order: -1; gap: 6px; margin: 0 0 11px; }
+  .neg-bond-waterfall .neg-post-gallery a { border-radius: 6px; }
+  .neg-bond-waterfall .neg-post-gallery a:first-child { grid-column: 1 / -1; }
+  .neg-bond-waterfall .neg-post-gallery a:first-child img { max-height: 420px; object-fit: contain; }
+  .neg-bond-waterfall .neg-post-gallery a:not(:first-child) img { aspect-ratio: 1; object-fit: contain; }
+  .neg-bond-waterfall .neg-post-pin { align-self: flex-start; margin: 0 0 5px; font-size: 11px; }
+  .neg-bond-waterfall .neg-post h3 { margin: 0 0 5px; font-size: 17px; line-height: 1.45; font-weight: 600; }
+  .neg-bond-waterfall .neg-post-meta { gap: 4px 10px; align-items: center; font-size: 12px; line-height: 1.5; }
+  .neg-bond-waterfall .neg-post-body { margin: 5px 0 0; font-size: 14px; line-height: 1.55; }
+}
+@media (min-width: 1180px) and (hover: hover) and (pointer: fine) {
+  .neg-bond-waterfall { columns: 3; }
+}
