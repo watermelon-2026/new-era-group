@@ -1157,7 +1157,7 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
 
 @media (min-width: 901px) and (hover: hover) and (pointer: fine) {
   #home-screen .danmaku-line {
-    font-size:clamp(2.52rem,4.5vw,3rem);
+    font-size:clamp(1.89rem,3.375vw,2.25rem);
     line-height:1.1;
     padding-block:2px;
   }
