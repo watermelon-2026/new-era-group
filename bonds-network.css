@@ -118,7 +118,7 @@
     grid-template-columns:clamp(235px,19vw,318px) minmax(0,1fr);
     align-items:start;
     gap:clamp(22px,2.4vw,40px);
-    width:min(calc(100% - 2 * clamp(20px,3vw,56px)),1630px);
+    width:calc(100% - 2 * clamp(20px,2vw,40px));
     padding-top:clamp(22px,2.2vw,36px);
   }
   #page-bonds .bonds-panel {
@@ -158,4 +158,29 @@
   #page-bonds .neg-bond-tags { gap:5px; }
   #page-bonds .neg-bond-tags .neg-bond-tag { min-height:29px; padding:3px 8px; font-size:13px; font-weight:550; }
   #page-bonds .neg-feed-bonds { width:100%; min-width:0; max-width:none; margin:0; }
+}
+
+/* In the desktop waterfall only, a photo set has one consistent thumbnail size. */
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  #page-bonds .neg-bond-waterfall .neg-post-gallery:has(> a:nth-child(2)) {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  #page-bonds .neg-bond-waterfall .neg-post-gallery:has(> a:nth-child(3):last-child, > a:nth-child(5)) {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+  #page-bonds .neg-bond-waterfall .neg-post-gallery > a:not(:only-child) {
+    grid-column:auto;
+    position:relative;
+    aspect-ratio:1;
+    background:#f5f6f5;
+  }
+  #page-bonds .neg-bond-waterfall .neg-post-gallery > a:not(:only-child) img {
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    max-height:none;
+    aspect-ratio:auto;
+    object-fit:contain;
+  }
 }
