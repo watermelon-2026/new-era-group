@@ -6,8 +6,8 @@ function httpsOrigin(value) {
 const host = httpsOrigin(config('feed'));
 const admin = httpsOrigin(config('admin'));
 const dictionary = {
-  zh:{admin:'成员发布',upcoming:'即将举行',past:'往期回顾',bonds:'最近动态',eventsEmpty:'暂无公开活动记录。',pastEmpty:'暂无往期活动。',bondsEmpty:'暂无公开动态。',loading:'正在加载…',error:'动态暂时加载不了。',reload:'重试',more:'查看更多',photo:'放大照片',close:'关闭照片',prev:'上一张',next:'下一张',gallery:'照片预览',eventDate:'活动日期：',published:'发布于：',photoError:'这张照片暂时加载不了。'},
-  en:{admin:'Member publishing',upcoming:'Coming up',past:'Past events',bonds:'Recent posts',eventsEmpty:'No public events yet.',pastEmpty:'No past events yet.',bondsEmpty:'No public posts yet.',loading:'Loading…',error:'Posts are temporarily unavailable.',reload:'Try again',more:'Show more',photo:'Enlarge photo',close:'Close photo',prev:'Previous photo',next:'Next photo',gallery:'Photo viewer',eventDate:'Event date: ',published:'Published: ',photoError:'This photo could not be loaded.'}
+  zh:{admin:'成员发布',upcoming:'即将举行',past:'往期回顾',bonds:'最近动态',eventsEmpty:'暂无公开活动记录。',pastEmpty:'暂无往期活动。',bondsEmpty:'暂无公开动态。',loading:'正在加载…',error:'动态暂时加载不了。',reload:'重试',photo:'放大照片',close:'关闭照片',prev:'上一张',next:'下一张',gallery:'照片预览',eventDate:'活动日期：',published:'发布于：',photoError:'这张照片暂时加载不了。'},
+  en:{admin:'Member publishing',upcoming:'Coming up',past:'Past events',bonds:'Recent posts',eventsEmpty:'No public events yet.',pastEmpty:'No past events yet.',bondsEmpty:'No public posts yet.',loading:'Loading…',error:'Posts are temporarily unavailable.',reload:'Try again',photo:'Enlarge photo',close:'Close photo',prev:'Previous photo',next:'Next photo',gallery:'Photo viewer',eventDate:'Event date: ',published:'Published: ',photoError:'This photo could not be loaded.'}
 };
 const lang = () => document.documentElement.lang.startsWith('en') ? 'en' : 'zh';
 const t = key => dictionary[lang()][key];
@@ -161,7 +161,7 @@ function card(post, alignedPhotos=false) {
   return article;
 }
 const pinnedPostIds = Object.freeze({"events":"fc30fcfc-9354-4c51-bc4b-94741b81ef48","bonds":"d54f3ac9-cdaa-4b72-b9bd-48132bb7a207"});
-const sections = [...document.querySelectorAll('[data-neg-feed]')].map(el=>({el,key:el.dataset.negFeed,page:el.closest('[data-page]'),phase:'idle',posts:[],limit:8}));
+const sections = [...document.querySelectorAll('[data-neg-feed]')].map(el=>({el,key:el.dataset.negFeed,page:el.closest('[data-page]'),phase:'idle',posts:[]}));
 const bondFeed = sections.find(f=>f.key==='bonds');
 const bondsPanel = document.getElementById('page-bonds');
 const bondMaskSet = new Set(Array.from(bondsPanel?.querySelectorAll('button[data-bond-filter]')||[], el=>Number(el.dataset.bondFilter)));
@@ -170,7 +170,8 @@ function filterBonds(mask) {
   bondFeed.mask=mask;
   bondFeed.posts=[];
   bondFeed.pinned=null;
-  bondFeed.limit=8;
+  bondFeed.olderPending=false;
+  bondFeed.tailFailed=false;
   bondFeed.nextOffset=null;
   void load(bondFeed,0,true);
 }
@@ -182,8 +183,36 @@ const desktopBonds = matchMedia('(min-width: 901px) and (hover: hover) and (poin
 desktopBonds.addEventListener('change',()=>{ if(bondFeed) render(bondFeed); });
 const recapTitle = document.getElementById('events-recap-heading');
 const recapList = document.getElementById('events-recap-list');
+function renderTail(feed,target) {
+  if(!Number.isInteger(feed.nextOffset)||feed.olderPending) return;
+  const offset=feed.nextOffset;
+  if(feed.tailFailed) {
+    const retry=node('button','neg-feed-more neg-feed-tail-retry',t('reload'));
+    retry.type='button';
+    retry.addEventListener('click',()=>void load(feed,offset));
+    target.append(retry);
+    return;
+  }
+  const end=node('div','neg-feed-sentinel');
+  end.setAttribute('aria-hidden','true');
+  end.style.height='1px';
+  target.append(end);
+  if(!('IntersectionObserver' in window)) {
+    queueMicrotask(()=>{if(end.isConnected&&!feed.page.hidden) void load(feed,offset);});
+    return;
+  }
+  const observer=new IntersectionObserver(entries=>{
+    if(!end.isConnected||feed.page.hidden||!entries.some(entry=>entry.isIntersecting)) return;
+    observer.disconnect();
+    if(feed.nextOffset===offset) void load(feed,offset);
+  },{rootMargin:'320px 0px'});
+  feed.tailObserver=observer;
+  observer.observe(end);
+}
 function render(feed) {
   if (!host || feed.phase === 'idle') return;
+  feed.tailObserver?.disconnect();
+  feed.tailObserver=null;
   const pane = feed.el;
   const recap = feed.key === 'events' ? recapList : null;
   const statusPane = recap || pane;
@@ -218,25 +247,10 @@ function render(feed) {
       article.prepend(node('span','neg-post-pin',lang()==='zh'?'置顶':'Pinned'));
       list.append(article);
     }
-    for(const post of posts.slice(0,feed.limit)) list.append(card(post,true));
+    for(const post of posts) list.append(card(post,true));
     group.append(list);
-    if(posts.length>feed.limit) {
-      const more=node('button','neg-feed-more',t('more'));
-      more.type='button';
-      more.addEventListener('click',()=>{
-        feed.limit+=8;
-        render(feed);
-        pane.querySelector('.neg-bond-desk .neg-feed-more')?.focus({preventScroll:true});
-      });
-      group.append(more);
-    }
     pane.append(group);
-    if(Number.isInteger(feed.nextOffset)) {
-      const more=node('button','neg-feed-more',t('more'));
-      more.type='button';
-      more.addEventListener('click',()=>void load(feed,feed.nextOffset));
-      pane.append(more);
-    }
+    renderTail(feed,statusPane);
     return;
   }
   if(pinned) {
@@ -251,6 +265,7 @@ function render(feed) {
       const empty=node('p','neg-feed-status',lang()==='zh'?'这组羁绊还没有发布的帖子。':'No published posts for this group yet.');
       empty.setAttribute('role','status');pane.append(empty);
     } else status(feed.key==='events'?'eventsEmpty':'bondsEmpty');
+    renderTail(feed,statusPane);
     return;
   }
   const today=chinaToday();
@@ -269,18 +284,10 @@ function render(feed) {
     const list=node('div','neg-post-list');
     if(!isRecap) group.append(node('h2','',t(key)));
     group.append(list);
-    for(const p of posts.slice(0,feed.limit)) list.append(card(p));
-    if(posts.length>feed.limit) {
-      const more=node('button','neg-feed-more',t('more')); more.type='button';
-      more.addEventListener('click',()=>{feed.limit+=8;render(feed);target.querySelector('.neg-feed-more')?.focus({preventScroll:true});});
-      group.append(more);
-    }
+    for(const p of posts) list.append(card(p));
     target.append(group);
   }
-  if(Number.isInteger(feed.nextOffset)) {
-    const older=node('button','neg-feed-more',t('more')); older.type='button';
-    older.addEventListener('click',()=>void load(feed,feed.nextOffset)); statusPane.append(older);
-  }
+  renderTail(feed,statusPane);
 }
 async function getFeedPage(key, mask, offset, signal=AbortSignal.timeout(8000)) {
   const query=new URLSearchParams({section:key,offset:String(offset)});
@@ -307,21 +314,41 @@ async function locatePinned(feed,mask,offset,request) {
   } catch {}
 }
 async function load(feed, offset = 0, replace = false) {
-  if(!host || (feed.phase==='loading' && !replace)) return;
+  if(!host || ((feed.phase==='loading'||feed.olderPending) && !replace)) return;
   const request = feed.request = (feed.request||0)+1;
   const mask=Number.isInteger(feed.mask)?feed.mask:null;
-  feed.phase='loading'; render(feed);
+  feed.tailFailed=false;
+  if(offset) {
+    feed.olderPending=true;
+    feed.tailObserver?.disconnect();
+    const pane=feed.key==='events' && recapList ? recapList : feed.el;
+    const loading=node('p','neg-feed-status',t('loading'));
+    loading.setAttribute('role','status');
+    const last=pane.lastElementChild;
+    if(last?.classList.contains('neg-feed-sentinel')||last?.classList.contains('neg-feed-tail-retry')) last.replaceWith(loading);
+    else pane.append(loading);
+  } else {
+    feed.olderPending=false;
+    feed.phase='loading';
+    render(feed);
+  }
   try {
     const {posts:page,nextOffset}=await getFeedPage(feed.key,mask,offset);
     if(feed.request!==request) return;
-    feed.posts=offset ? [...feed.posts,...page.filter(p=>!feed.posts.some(q=>q.id===p.id))] : page;
+    const known=new Set(offset?feed.posts.map(p=>p.id):[]);
+    const fresh=page.filter(p=>!known.has(p.id)&&known.add(p.id));
+    feed.posts=offset?[...feed.posts,...fresh]:fresh;
     feed.nextOffset=nextOffset;
     feed.pinned=feed.posts.find(p=>p.id===pinnedPostIds[feed.key])||(offset?feed.pinned:null);
-    if(!feed.pinned && feed.nextOffset!==null) void locatePinned(feed,mask,feed.nextOffset,request);
-    if(offset) feed.limit=feed.posts.length;
+    if(!offset && !feed.pinned && feed.nextOffset!==null) void locatePinned(feed,mask,feed.nextOffset,request);
     feed.phase='ready';
     feed.loadedAt=Date.now();
-  } catch { if(feed.request!==request) return; feed.phase='failed'; }
+  } catch {
+    if(feed.request!==request) return;
+    if(offset) feed.tailFailed=true;
+    else feed.phase='failed';
+  }
+  feed.olderPending=false;
   render(feed);
 }
 function updateLanguage() {
