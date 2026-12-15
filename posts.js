@@ -180,7 +180,7 @@ if(host && bondFeed && bondsPanel) bondsPanel.addEventListener('click',event=>{
   if(option) filterBonds(Number(option.dataset.bondFilter));
 });
 const desktopBonds = matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)');
-desktopBonds.addEventListener('change',()=>{ if(bondFeed) render(bondFeed); });
+desktopBonds.addEventListener('change',()=>sections.forEach(render));
 const recapTitle = document.getElementById('events-recap-heading');
 const recapList = document.getElementById('events-recap-list');
 function renderTail(feed,target) {
@@ -279,7 +279,7 @@ function render(feed) {
       if (isRecap && (!pinned || (pinned.eventDate && pinned.eventDate>=today))) status('pastEmpty');
       continue;
     }
-    const target = isRecap ? recap : pane;
+    const target = (isRecap || (recap && desktopBonds.matches)) ? recap : pane;
     const group = node(isRecap ? 'div' : 'section');
     const list=node('div','neg-post-list');
     if(!isRecap) group.append(node('h2','',t(key)));
