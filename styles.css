@@ -1208,19 +1208,32 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
   #page-edu .neg-post-meta { font-size:14px; line-height:1.55; }
   #page-edu .neg-post-body { font-size:17px; line-height:1.6; }
   #page-edu .neg-post-pin { font-size:13px; }
+  #page-edu :is(.neg-events-recap-head,#events-recap-list) {
+    width:100%; max-width:920px; margin-inline:auto;
+  }
   #page-edu .neg-events-recap .neg-post-list { gap:0; }
   #page-edu .neg-events-recap .neg-post {
-    display:flex; flex-direction:column; align-items:flex-start;
-    padding:18px 0 24px; border-top:1px solid #e3e5e3;
+    display:grid;
+    grid-template-columns:minmax(0, 38fr) minmax(0, 62fr);
+    align-items:start;
+    gap:clamp(14px,2vw,30px);
+    padding:18px 0 24px;
+    border-top:1px solid #e3e5e3;
   }
-  #page-edu .neg-events-recap .neg-post-meta { display:contents; }
-  #page-edu .neg-events-recap .neg-post-author { order:-2; font-size:16px; margin-bottom:5px; }
-  #page-edu .neg-events-recap .neg-post h3 { order:-1; margin:0; }
+  #page-edu .neg-events-recap .neg-post-copy { min-width:0; text-align:left; }
+  #page-edu .neg-events-recap .neg-post-author { display:block; font-size:16px; font-weight:650; margin-bottom:5px; }
+  #page-edu .neg-events-recap .neg-post h3 { margin:0; }
   #page-edu .neg-events-recap .neg-post-body { margin-top:6px; }
-  #page-edu .neg-events-recap .neg-post-timestamp { order:2; font-size:14px; line-height:1.5; color:#4f5954; margin-top:10px; }
-  #page-edu .neg-events-recap .neg-post-gallery { width:min(100%,540px); margin-top:12px; }
-  #page-edu .neg-events-recap .neg-post-gallery:has(a:only-child) { width:min(100%,425px); }
-  #page-edu .neg-events-side .neg-post-gallery { width:min(100%,450px); }
+  #page-edu .neg-events-recap .neg-post-meta {
+    display:grid; gap:4px; color:#4f5954; margin-top:10px;
+  }
+  #page-edu .neg-events-recap .neg-post-gallery { margin-top:0; }
+  #page-edu .neg-events-side .neg-feed,
+  #page-edu .neg-events-side .neg-post-gallery { width:100%; }
+  #page-edu .neg-events-side .neg-post-pinned h3 { font-size:clamp(20px,1.6vw,25px); }
+  #page-edu .neg-events-side .neg-post-pinned .neg-post-body {
+    font-size:clamp(17px,1.2vw,20px); line-height:1.65;
+  }
 }
 
 @media (min-width: 901px) and (hover: hover) and (pointer: fine) {

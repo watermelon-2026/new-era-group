@@ -101,11 +101,12 @@ function desktopPhotoRows(count) {
   else if(count) sizes.push(count);
   return sizes;
 }
-function card(post, alignedPhotos=false) {
+function card(post, alignedPhotos=false, sideBySide=false) {
   const article = node('article','neg-post');
   article.append(node('h3','',post.title));
   const meta = node('div','neg-post-meta');
-  if (post.author?.name) meta.append(node('span','neg-post-author',post.author.name));
+  const author = post.author?.name ? node('span','neg-post-author',post.author.name) : null;
+  if (author && !sideBySide) meta.append(author);
   if (post.section === 'bonds' && Number.isInteger(post.bondMask)) {
     const bondLabel = document.querySelector('#page-bonds [data-bond-filter="' + post.bondMask + '"]')?.textContent.trim();
     if (bondLabel) meta.append(node('span','neg-post-bond-tag',bondLabel));
@@ -116,8 +117,17 @@ function card(post, alignedPhotos=false) {
     const entry=node('span','neg-post-timestamp',t(key));
     const time=node('time','',text);time.dateTime=when;entry.append(time);meta.append(entry);
   }
-  article.append(meta);
-  if (post.body) article.append(node('p','neg-post-body',post.body));
+  if (sideBySide) {
+    const copy = node('div','neg-post-copy');
+    if (author) copy.append(author);
+    copy.append(article.firstElementChild);
+    if (post.body) copy.append(node('p','neg-post-body',post.body));
+    if (meta.childElementCount) copy.append(meta);
+    article.append(copy);
+  } else {
+    article.append(meta);
+    if (post.body) article.append(node('p','neg-post-body',post.body));
+  }
   const gallery = node('div','neg-post-gallery');
   const photos=[];
   for (const photo of Array.isArray(post.photos) ? post.photos.slice(0,9) : []) {
@@ -284,7 +294,7 @@ function render(feed) {
     const list=node('div','neg-post-list');
     if(!isRecap) group.append(node('h2','',t(key)));
     group.append(list);
-    for(const p of posts) list.append(card(p));
+    for(const p of posts) list.append(card(p,false,!!recap && target===recap && desktopBonds.matches));
     target.append(group);
   }
   renderTail(feed,statusPane);
