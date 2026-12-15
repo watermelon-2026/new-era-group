@@ -1167,8 +1167,9 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
 #page-edu .neg-events-publish-desktop { display:none; }
 #page-edu .neg-events-heading-row { display:block; }
 @media (min-width: 901px) and (hover: hover) and (pointer: fine) {
-  /* Resize the photo viewport first, then crop vertically as needed to fill it. */
+  /* Cap the photo height without letting the aspect ratio shrink its width. */
   #home-screen #home-carousel:not([data-slide="0"]) .carousel-stage {
+    width:100%;
     height:auto;
     max-height:100dvh;
     aspect-ratio:1402 / 715;
