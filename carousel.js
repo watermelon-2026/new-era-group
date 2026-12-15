@@ -17,7 +17,7 @@ export function setupCarousel(text) {
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const api = new URL('/v1/comments', document.querySelector('meta[name="danmaku-api"]').content);
 
-  const flightTime = 6800;
+  const desktopDanmaku = window.matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)');
   const messages = new Map();
   const seen = new Set();
   let homeActive;
@@ -208,6 +208,7 @@ export function setupCarousel(text) {
     line.className = 'danmaku-line';
     line.textContent = comment.text;
     line.style.top = (11 + (lane++ % 6) * 10) + '%';
+    const flightTime = desktopDanmaku.matches ? 13600 : 6800;
     line.style.setProperty('--flight-time', flightTime + 'ms');
     line.style.setProperty('--flight-delay', delay + 'ms');
     seen.add(comment.id);

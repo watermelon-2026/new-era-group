@@ -1154,3 +1154,11 @@ html:has(.neg-photo-dialog[open]){overflow:hidden}
 @media (min-width: 1180px) and (hover: hover) and (pointer: fine) {
   .neg-bond-waterfall { columns: 3; }
 }
+
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  #home-screen .danmaku-line {
+    font-size:clamp(2.52rem,4.5vw,3rem);
+    line-height:1.1;
+    padding-block:2px;
+  }
+}
